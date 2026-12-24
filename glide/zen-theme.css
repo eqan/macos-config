@@ -1,0 +1,392 @@
+/*
+ * Port of the two enabled Zen mods in the active release profile:
+ * Tab Numbers by @philmard and Better Unloaded Tabs by @Felkazz.
+ * Zen workspace/compact-sidebar selectors are replaced with Firefox tab-strip
+ * selectors; values match the active Zen compact-sidebar defaults.
+ */
+
+:root {
+  --uc-tab-collapsed-width: 42px;
+  --larbs-extension-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 3H5a2 2 0 0 0-2 2v4h2a2 2 0 1 1 0 4H3v4a2 2 0 0 0 2 2h4v-2a2 2 0 1 1 4 0v2h4a2 2 0 0 0 2-2v-4h-2a2 2 0 1 1 0-4h2V5a2 2 0 0 0-2-2h-4v2a2 2 0 1 1-4 0V3z'/%3E%3C/svg%3E");
+}
+
+/* Remove the browser-drawn minimize, maximize, and close controls. */
+.titlebar-buttonbox-container,
+#titlebar-buttonbox,
+.titlebar-buttonbox,
+.titlebar-button {
+  display: none !important;
+}
+
+/* Keep the browser toolbar focused on navigation and the address/search bar. */
+#nav-bar-customization-target > toolbarbutton:not(#sidebar-button):not(#back-button):not(#forward-button):not(#reload-button):not(#stop-button):not(#PanelUI-menu-button):not(#downloads-button):not(#unified-extensions-button):not(#glide-toolbar-mode-button):not(#adnauseam_rednoise_org-browser-action):not(#translations-button),
+#nav-bar-customization-target > toolbaritem:not(#stop-reload-button):not(#urlbar-container):not(#adnauseam_rednoise_org-browser-action):not(#translations-button),
+#star-button-box,
+#star-button {
+  display: none !important;
+}
+
+/* Let the URL bar occupy the free width before the toolbar controls. */
+#nav-bar-customization-target {
+  padding-inline-end: 188px !important;
+}
+
+#customizableui-special-spring1,
+#customizableui-special-spring2,
+#vertical-spacer {
+  display: none !important;
+}
+
+/* Show the active mode as a readable label beside the menu button. */
+#glide-toolbar-mode-button {
+  display: -moz-box !important;
+  box-sizing: border-box !important;
+  position: absolute !important;
+  inset-inline-end: 4px !important;
+  inset-block-start: 50% !important;
+  transform: translateY(-50%) !important;
+  z-index: 2 !important;
+  flex: none !important;
+  width: max-content !important;
+  min-width: 68px !important;
+  max-width: none !important;
+  height: 26px !important;
+  min-height: 26px !important;
+  padding: 0 9px !important;
+  margin: 0 !important;
+  overflow: visible !important;
+  white-space: nowrap !important;
+  text-align: center !important;
+  text-decoration: none !important;
+  font-family: "Roboto Mono", monospace !important;
+  font-size: 0.8rem !important;
+  font-weight: 600 !important;
+  color: var(--toolbar-color, var(--glide-fg)) !important;
+  background-color: var(--toolbar-bgcolor, var(--glide-bg)) !important;
+  border: 1px solid color-mix(in srgb, var(--toolbar-color, var(--glide-fg)) 24%, transparent) !important;
+  border-inline-start: 3px solid color-mix(in srgb, var(--glide-current-mode-color) 55%, var(--toolbar-bgcolor, var(--glide-bg))) !important;
+  box-shadow: none !important;
+  border-radius: 5px !important;
+}
+
+/* Keep the blocker, extensions, and downloads beside mode. */
+#adnauseam_rednoise_org-browser-action {
+  display: -moz-box !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  box-sizing: border-box !important;
+  position: absolute !important;
+  inset-inline-end: 80px !important;
+  inset-block-start: 50% !important;
+  transform: translateY(-50%) !important;
+  z-index: 2 !important;
+  flex: none !important;
+  width: 28px !important;
+  min-width: 28px !important;
+  max-width: 28px !important;
+  height: 26px !important;
+  min-height: 26px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 5px !important;
+}
+
+#adnauseam_rednoise_org-browser-action .toolbarbutton-icon {
+  width: 18px !important;
+  height: 18px !important;
+  margin: 0 auto !important;
+}
+
+/* Keep the unified Extensions button beside the pinned actions. */
+#unified-extensions-button {
+  display: -moz-box !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  box-sizing: border-box !important;
+  position: absolute !important;
+  inset-inline-end: 120px !important;
+  inset-block-start: 50% !important;
+  transform: translateY(-50%) !important;
+  z-index: 2 !important;
+  flex: none !important;
+  width: 28px !important;
+  min-width: 28px !important;
+  max-width: 28px !important;
+  height: 26px !important;
+  min-height: 26px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* Keep Firefox's native Downloads control and position. */
+#downloads-button {
+  display: -moz-box !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  box-sizing: border-box !important;
+  position: absolute !important;
+  inset-inline-end: 152px !important;
+  inset-block-start: 50% !important;
+  transform: translateY(-50%) !important;
+  z-index: 2 !important;
+  flex: none !important;
+  width: 28px !important;
+  min-width: 28px !important;
+  max-width: 28px !important;
+  height: 26px !important;
+  min-height: 26px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+}
+
+/* Color the native download arrow for the latest result. */
+#downloads-button[attention="success"] {
+  --toolbarbutton-icon-fill-attention: #2079ff !important;
+}
+
+#downloads-button[attention="warning"],
+#downloads-button[attention="severe"] {
+  --toolbarbutton-icon-fill-attention: #e34f61 !important;
+}
+
+#downloads-button[attention="success"] > .toolbarbutton-badge-stack > #downloads-indicator-anchor {
+  -moz-context-properties: fill, fill-opacity !important;
+  fill: #2079ff !important;
+  fill-opacity: 1 !important;
+}
+
+#downloads-button[attention="warning"] > .toolbarbutton-badge-stack > #downloads-indicator-anchor,
+#downloads-button[attention="severe"] > .toolbarbutton-badge-stack > #downloads-indicator-anchor {
+  -moz-context-properties: fill, fill-opacity !important;
+  fill: #e34f61 !important;
+  fill-opacity: 1 !important;
+}
+
+#downloads-button[attention="warning"] > .toolbarbutton-badge-stack > .toolbarbutton-badge,
+#downloads-button[attention="severe"] > .toolbarbutton-badge-stack > .toolbarbutton-badge {
+  display: none !important;
+}
+
+/* Keep the Downloads page's keyboard selection calm and make failed rows clear. */
+@-moz-document url("about:downloads") {
+  #downloadsListBox:focus-visible > richlistitem[selected],
+  #downloadsListBox[force-focus-visible]:focus > richlistitem[selected] {
+    outline: 1px solid color-mix(in srgb, #2079ff 78%, white) !important;
+    outline-offset: -2px !important;
+    background-color: color-mix(in srgb, #2079ff 13%, transparent) !important;
+  }
+
+  #downloadsListBox > richlistitem[state="2"] {
+    border-inline-start: 2px solid #ff6474 !important;
+  }
+
+  #downloadsListBox > richlistitem[state="2"] .downloadDetailsNormal {
+    color: var(--text-color-error, #ff7583) !important;
+    opacity: 1 !important;
+  }
+
+  #downloadsListBox:focus-visible > richlistitem[state="2"][selected],
+  #downloadsListBox[force-focus-visible]:focus > richlistitem[state="2"][selected] {
+    outline-color: #ff6474 !important;
+    background-color: color-mix(in srgb, #ff6474 12%, transparent) !important;
+  }
+}
+
+#unified-extensions-button[open],
+#unified-extensions-button[data-glide-keyboard-highlight="true"],
+#downloads-button[open],
+#downloads-button[data-glide-keyboard-highlight="true"] {
+  background-color: color-mix(
+    in srgb,
+    var(--glide-current-mode-color, var(--toolbar-color, currentColor)) 22%,
+    var(--toolbar-bgcolor, transparent)
+  ) !important;
+  border-radius: 6px !important;
+  box-shadow: inset 0 0 0 1px color-mix(
+    in srgb,
+    var(--glide-current-mode-color, var(--toolbar-color, currentColor)) 60%,
+    transparent
+  ) !important;
+}
+
+#unified-extensions-button .toolbarbutton-icon {
+  display: -moz-box !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: 18px !important;
+  height: 18px !important;
+  list-style-image: none !important;
+  background-color: var(--toolbar-color, var(--glide-fg, currentColor)) !important;
+  mask-image: var(--larbs-extension-icon) !important;
+  mask-position: center !important;
+  mask-repeat: no-repeat !important;
+  mask-size: contain !important;
+}
+
+#downloads-button .toolbarbutton-icon {
+  width: 18px !important;
+  height: 18px !important;
+  margin: 0 auto !important;
+}
+
+/* Match the Add-ons Manager tab icon to the unified Extensions toolbar icon. */
+#tabbrowser-tabs .tabbrowser-tab[image="chrome://mozapps/skin/extensions/extension.svg"] .tab-icon-image {
+  list-style-image: none !important;
+  background-color: var(--toolbar-color, var(--glide-fg, currentColor)) !important;
+  mask-image: var(--larbs-extension-icon) !important;
+  mask-position: center !important;
+  mask-repeat: no-repeat !important;
+  mask-size: contain !important;
+}
+
+#glide-toolbar-mode-button::after {
+  content: none !important;
+  display: none !important;
+}
+
+#glide-toolbar-mode-button .toolbarbutton-badge-stack {
+  display: none !important;
+}
+
+#nav-bar-customization-target > toolbarspring {
+  display: none !important;
+}
+
+#nav-bar-customization-target {
+  min-width: 0 !important;
+  position: relative !important;
+}
+
+#urlbar-container {
+  flex: 1 1 0 !important;
+  width: 0 !important;
+  min-width: 180px !important;
+  max-width: none !important;
+  margin: 0 !important;
+}
+
+#urlbar {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+/* The empty bookmarks row adds a second toolbar in a fresh profile. */
+#PersonalToolbar {
+  display: none !important;
+}
+
+/* Improve browser-control icon contrast while following the system theme. */
+@media (prefers-color-scheme: dark) {
+  #navigator-toolbox .toolbarbutton-icon,
+  #navigator-toolbox .urlbar-icon {
+    filter: brightness(1.28) !important;
+  }
+}
+
+#tabbrowser-tabs {
+  counter-reset: larbs-tab-number;
+}
+
+#tabbrowser-tabs .tabbrowser-tab {
+  counter-increment: larbs-tab-number;
+}
+
+#tabbrowser-tabs .tabbrowser-tab > .tab-stack > .tab-content {
+  position: relative !important;
+}
+
+#tabbrowser-tabs .tabbrowser-tab > .tab-stack > .tab-content::after {
+  content: counter(larbs-tab-number);
+  position: absolute;
+  inset-block-start: 3px !important;
+  inset-inline-end: 3px !important;
+  z-index: 1 !important;
+  display: flex !important;
+  box-sizing: border-box !important;
+  min-width: 12px !important;
+  height: 12px !important;
+  padding-inline: 2px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: 1px solid color-mix(
+    in srgb,
+    var(--toolbar-color, currentColor) 20%,
+    transparent
+  ) !important;
+  border-radius: 4px !important;
+  color: color-mix(in srgb, var(--toolbar-color, currentColor) 72%, transparent) !important;
+  background-color: color-mix(
+    in srgb,
+    var(--toolbar-bgcolor, transparent) 84%,
+    var(--toolbar-color, currentColor) 16%
+  ) !important;
+  font-family: "Roboto Mono", monospace !important;
+  font-size: 8px !important;
+  font-variant-numeric: tabular-nums !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  pointer-events: none !important;
+}
+
+#tabbrowser-tabs .tabbrowser-tab[selected] > .tab-stack > .tab-content::after {
+  border-color: color-mix(
+    in srgb,
+    var(--glide-current-mode-color, var(--toolbar-color, currentColor)) 54%,
+    transparent
+  ) !important;
+  color: var(--toolbar-color, currentColor) !important;
+  background-color: color-mix(
+    in srgb,
+    var(--glide-current-mode-color, var(--toolbar-color, currentColor)) 22%,
+    var(--toolbar-bgcolor, transparent)
+  ) !important;
+}
+
+#tabbrowser-tabs .tabbrowser-tab .tab-close-button {
+  visibility: hidden;
+  opacity: 0;
+  width: 0;
+  margin: 0;
+}
+
+#tabbrowser-tabs .tabbrowser-tab:hover .tab-close-button {
+  visibility: visible;
+  opacity: 1;
+  width: initial;
+  margin-inline: initial;
+}
+
+#tabbrowser-tabs .tabbrowser-tab:hover > .tab-stack > .tab-content::after {
+  opacity: 0;
+}
+
+/* Directly reusable from Zen's Better Unloaded Tabs mod. */
+#tabbrowser-tabs .tabbrowser-tab[pending="true"] {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+
+/* Gruvbox-styled hint badges: larger, clearer, and consistent with the theme. */
+:root {
+  --glide-hint-color: #fbf1c7 !important;
+  --glide-hint-border: solid 1px #d79921 !important;
+  --glide-hint-background: linear-gradient(145deg, #3c3836 0%, #282828 100%) !important;
+}
+
+div.glide-hints-container div.glide-internal-hint-marker {
+  padding: 3px 6px 4px !important;
+  border-radius: 5px !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(251, 241, 199, 0.28) !important;
+}
+
+div.glide-internal-hint-marker span {
+  color: #fbf1c7 !important;
+  font-family: "Roboto Mono", monospace !important;
+  font-weight: 700 !important;
+  text-shadow: none !important;
+}
+
+div.glide-internal-hint-marker span.glide-matching-character {
+  color: #fabd2f !important;
+}

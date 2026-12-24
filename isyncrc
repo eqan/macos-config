@@ -1,0 +1,25 @@
+IMAPAccount gmail
+Host imap.gmail.com
+User eqan.ahmad123@gmail.com
+PassCmd "/usr/bin/security find-generic-password -a 'eqan.ahmad123@gmail.com' -s 'neomutt-gmail' -w"
+AuthMechs PLAIN
+TLSType IMAPS
+
+IMAPStore gmail-remote
+Account gmail
+
+MaildirStore gmail-local
+SubFolders Verbatim
+Path ~/.local/share/mail/eqan.ahmad123@gmail.com/
+Inbox ~/.local/share/mail/eqan.ahmad123@gmail.com/INBOX
+
+Channel gmail
+Far :gmail-remote:
+Near :gmail-local:
+Patterns INBOX *
+Sync Pull
+Create Near
+Remove None
+Expunge None
+CopyArrivalDate yes
+SyncState *

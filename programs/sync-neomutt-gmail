@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+if [ "$#" -eq 0 ]; then
+	set -- --background
+fi
+exec "$HOME/.config/programs/mail-sync" "$@"

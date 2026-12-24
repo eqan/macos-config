@@ -1,0 +1,45 @@
+#!/bin/bash
+set -euo pipefail
+
+file=${1:?Usage: compiler FILE}
+ext=${file##*.}
+dir=${file%/*}
+base=${file%.*}
+[[ "$dir" == "$file" ]] && dir=.
+[[ -z "$dir" ]] && dir=/
+
+cd "$dir"
+
+case "$ext" in
+	[0-9]) preconv "$file" | refer -PS -e | groff -mandoc -T pdf > "${base}.pdf" ;;
+	mom|ms) preconv "$file" | refer -PS -e | groff -T pdf -m"$ext" > "${base}.pdf" ;;
+	md|markdown|mdown)
+		output="${base}.pdf"
+		temporary=$(mktemp "${output}.tmp.XXXXXX")
+		mermaid_dir=$(mktemp -d "${TMPDIR:-/tmp}/markdown-preview.XXXXXX")
+		trap 'rm -f "$temporary"; rm -rf "$mermaid_dir"' EXIT
+		mermaid_source="$mermaid_dir/document.md"
+		if markdown-mermaid "$file" "$mermaid_source" "$mermaid_dir"; then
+			render_pipeline='lowdown --parse-no-intraemph --roff-traditional "$1" -Tms | sed -E "s|^(\\.PSPIC .*/diagram-[0-9]+\\.eps)$|\\1 7i 8i|" | groff -kept -ms -Tps | ps2pdf - "$2"'
+			render_source="$mermaid_source"
+		else
+			status=$?
+			if [[ "$status" -ne 3 ]]; then
+				exit "$status"
+			fi
+			render_pipeline='lowdown --parse-no-intraemph --roff-traditional "$1" -Tms | groff -kept -ms -Tpdf > "$2"'
+			render_source="$file"
+		fi
+		bash -o pipefail -c "$render_pipeline" compiler "$render_source" "$temporary"
+		mv -f "$temporary" "$output"
+		trap - EXIT
+		rm -rf "$mermaid_dir"
+		;;
+	tex) tectonic --synctex --keep-logs "$file" ;;
+	c) cc "$file" -o "$base" && "./$base" ;;
+	cpp|cc|cxx) c++ "$file" -o "$base" && "./$base" ;;
+	go) go run "$file" ;;
+	py) python3 "$file" ;;
+	rs) cargo build ;;
+	*) sed -n '/^#!/s/^#!//p; q' "$file" | xargs -r -I % "$file" ;;
+esac

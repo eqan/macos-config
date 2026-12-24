@@ -45,6 +45,11 @@ automatically-unhide-macos-hidden-apps = false
 
 # Possible values: (qwerty|dvorak)
 # See https://nikitabobko.github.io/AeroSpace/guide#key-mapping
+# WezTerm windows should join the normal tiling layout.
+on-window-detected = [
+  { if = 'test %{app-name} = wezterm-gui', run = 'layout tiling' },
+]
+
 [key-mapping]
 preset = 'qwerty'
 
@@ -93,27 +98,22 @@ outer.right =      10
 # end tell'
 # '''
 
-# See: https://nikitabobko.github.io/AeroSpace/commands#layout
-alt-slash = 'layout tiles horizontal vertical'
-alt-comma = 'layout accordion horizontal vertical'
-
-# See: https://nikitabobko.github.io/AeroSpace/commands#focus
-alt-h = 'focus left'
-alt-j = 'focus down'
-alt-k = 'focus up'
-alt-l = 'focus right'
-
-# See: https://nikitabobko.github.io/AeroSpace/commands#move
-alt-shift-h = 'move left'
+# Linux uses Super for DWM's modifier; Option carries the same key bindings here.
+# Karabiner maps held Caps Lock to Option and a solo tap to Escape.
+alt-j = 'focus --wrap-around dfs-next'
+alt-k = 'focus --wrap-around dfs-prev'
+alt-v = 'focus --dfs-index 0'
+alt-shift-h = 'resize smart +50'
+alt-shift-l = 'resize smart -50'
 alt-shift-j = 'move down'
 alt-shift-k = 'move up'
-alt-shift-l = 'move right'
+alt-a = '''exec-and-forget ~/.config/programs/toggle-aerospace-gaps'''
+alt-ctrl-h = 'swap left'
+alt-ctrl-j = 'swap down'
+alt-ctrl-k = 'swap up'
+alt-ctrl-l = 'swap right'
 
-# See: https://nikitabobko.github.io/AeroSpace/commands#resize
-alt-shift-minus = 'resize smart -50'
-alt-shift-equal = 'resize smart +50'
-
-# See: https://nikitabobko.github.io/AeroSpace/commands#workspace
+# DWM tags map to AeroSpace workspaces.
 alt-1 = 'workspace 1'
 alt-2 = 'workspace 2'
 alt-3 = 'workspace 3'
@@ -123,11 +123,6 @@ alt-6 = 'workspace 6'
 alt-7 = 'workspace 7'
 alt-8 = 'workspace 8'
 alt-9 = 'workspace 9'
-
-# Full Screen
-alt-shift-f = 'fullscreen'
-
-# See: https://nikitabobko.github.io/AeroSpace/commands#move-node-to-workspace
 alt-shift-1 = 'move-node-to-workspace 1'
 alt-shift-2 = 'move-node-to-workspace 2'
 alt-shift-3 = 'move-node-to-workspace 3'
@@ -137,31 +132,46 @@ alt-shift-6 = 'move-node-to-workspace 6'
 alt-shift-7 = 'move-node-to-workspace 7'
 alt-shift-8 = 'move-node-to-workspace 8'
 alt-shift-9 = 'move-node-to-workspace 9'
-
-# See: https://nikitabobko.github.io/AeroSpace/commands#workspace-back-and-forth
 alt-tab = 'workspace-back-and-forth'
-# See: https://nikitabobko.github.io/AeroSpace/commands#move-workspace-to-monitor
-alt-shift-tab = 'move-workspace-to-monitor --wrap-around next'
+alt-backslash = 'workspace-back-and-forth'
+alt-semicolon = 'workspace --wrap-around next'
+alt-shift-semicolon = 'move-node-to-workspace --wrap-around next'
+alt-pageUp = 'workspace --wrap-around prev'
+alt-pageDown = 'workspace --wrap-around next'
+alt-shift-pageUp = 'move-node-to-workspace --wrap-around prev'
+alt-shift-pageDown = 'move-node-to-workspace --wrap-around next'
+alt-left = 'focus-monitor left'
+alt-right = 'focus-monitor right'
+alt-shift-left = 'move-node-to-monitor left'
+alt-shift-right = 'move-node-to-monitor right'
 
-# See: https://nikitabobko.github.io/AeroSpace/commands#mode
-alt-shift-semicolon = 'mode service'
+# Keep DWM's layout and window actions on the same keys.
+alt-t = 'layout tiles horizontal vertical'
+alt-shift-t = 'layout tiles vertical horizontal'
+alt-y = 'layout accordion horizontal vertical'
+alt-shift-y = 'layout tiles horizontal vertical'
+alt-u = 'layout accordion vertical horizontal'
+alt-shift-u = 'layout accordion horizontal vertical'
+alt-i = 'layout tiles horizontal vertical'
+alt-shift-i = 'layout accordion horizontal vertical'
+alt-space = 'layout tiles horizontal vertical'
+alt-shift-space = 'layout floating tiling'
+alt-f = 'fullscreen'
+alt-shift-f = 'layout floating'
+alt-o = 'resize smart +50'
+alt-shift-o = 'resize smart -50'
+alt-shift-enter = 'swap dfs-prev'
+alt-q = 'close'
+alt-c = 'close'
 
-# 'service' binding mode declaration.
-# See: https://nikitabobko.github.io/AeroSpace/guide#binding-modes
-[mode.service.binding]
-esc = ['reload-config', 'mode main']
-r = ['flatten-workspace-tree', 'mode main'] # reset layout
-f = ['layout floating tiling', 'mode main'] # Toggle between floating and tiling layout
-backspace = ['close-all-windows-but-current', 'mode main']
+# DWM's modifier and volume keys retain their positions.
+alt-minus = 'volume down'
+alt-equal = 'volume up'
+alt-shift-minus = 'volume down'
+alt-shift-equal = 'volume up'
 
-# sticky is not yet supported https://github.com/nikitabobko/AeroSpace/issues/2
-#s = ['layout sticky tiling', 'mode main']
-
-alt-shift-h = ['join-with left', 'mode main']
-alt-shift-j = ['join-with down', 'mode main']
-alt-shift-k = ['join-with up', 'mode main']
-alt-shift-l = ['join-with right', 'mode main']
-
-down = 'volume down'
-up = 'volume up'
-shift-down = ['volume set 0', 'mode main']
+# Use native macOS application search and screenshot utility.
+alt-backtick = '''exec-and-forget open -a /System/Library/CoreServices/Spotlight.app'''
+alt-s = '''exec-and-forget open -a /System/Library/CoreServices/Spotlight.app'''
+alt-d = '''exec-and-forget open -a /System/Library/CoreServices/Spotlight.app'''
+alt-shift-s = '''exec-and-forget open -a "/System/Applications/Utilities/Screenshot.app"'''

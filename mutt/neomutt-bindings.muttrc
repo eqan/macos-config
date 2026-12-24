@@ -1,0 +1,40 @@
+# Vim-style index navigation and Linux NeoMutt workflows.
+bind index,pager g noop
+bind index gg first-entry
+bind index G last-entry
+bind index,pager r reply
+bind index,pager R group-reply
+bind index,pager m mail
+bind compose y send-message
+bind index <F4> display-message
+
+# Local Gmail folders synced by mbsync.
+macro index,pager gs "<change-folder>=[Gmail]/Sent Mail<enter>" "go to Gmail sent mail"
+macro index,pager gd "<change-folder>=[Gmail]/Drafts<enter>" "go to Gmail drafts"
+macro index,pager gj "<change-folder>=[Gmail]/Spam<enter>" "go to Gmail spam"
+macro index,pager gt "<change-folder>=[Gmail]/Trash<enter>" "go to Gmail trash"
+macro index,pager ga "<change-folder>=[Gmail]/All Mail<enter>" "go to Gmail archive"
+
+# Start the priority Inbox sync without blocking NeoMutt.
+macro index,pager o "<shell-escape>mail-sync --startup<enter>" "prioritize Inbox, sync remaining mail in background"
+macro index,pager O "<shell-escape>mail-sync --startup<enter>" "prioritize Inbox, sync remaining mail in background"
+
+# Vim-friendly mail workflow helpers.
+set pipe_decode = no
+macro index,pager <F6> "<pipe-message>neomutt-copy-content<enter>" "copy current email content"
+macro index,pager <Esc><F6> "<pipe-message>neomutt-copy-content --thread --mail-root=$HOME/.local/share/mail/eqan.ahmad123@gmail.com<enter>" "copy current response thread"
+macro index <Esc><F6> "<pipe-message>neomutt-copy-content --thread --mail-root=$HOME/.local/share/mail/eqan.ahmad123@gmail.com<enter>" "copy current response thread"
+macro index,pager <F9> "<pipe-message>neomutt-translate<enter>" "translate message to English"
+macro index,pager \cb "<pipe-message>urlview<return>" "open links in message"
+macro index,pager <F8> "<pipe-message>urlview<return>" "open links in message"
+
+# Browse the selected conversation with j/k, copy a message with F6, and
+# preserve the normal NeoMutt pager on F4.
+macro index <F7> "<enter-command>set pipe_split=yes<enter><shell-escape>neomutt-thread-view begin<enter><tag-prefix-cond><pipe-message>neomutt-thread-view before<enter><end-cond><untag-pattern>~T<enter><pipe-message>neomutt-thread-view anchor<enter><tag-thread><tag-prefix><pipe-message>neomutt-thread-view thread<enter><untag-pattern>~T<enter><enter-command>set pipe_split=no<enter><shell-escape>neomutt-thread-view restore-index<enter><enter-command>source $HOME/.cache/neomutt-thread-restore.rc<enter>" "browse current thread"
+macro index <enter> "<enter-command>set pipe_split=yes<enter><shell-escape>neomutt-thread-view begin<enter><tag-prefix-cond><pipe-message>neomutt-thread-view before<enter><end-cond><untag-pattern>~T<enter><pipe-message>neomutt-thread-view anchor<enter><tag-thread><tag-prefix><pipe-message>neomutt-thread-view thread<enter><untag-pattern>~T<enter><enter-command>set pipe_split=no<enter><shell-escape>neomutt-thread-view restore-index<enter><enter-command>source $HOME/.cache/neomutt-thread-restore.rc<enter>" "open latest message in conversation"
+macro pager <F7> "<exit><enter-command>set pipe_split=yes<enter><shell-escape>neomutt-thread-view begin<enter><tag-prefix-cond><pipe-message>neomutt-thread-view before<enter><end-cond><untag-pattern>~T<enter><pipe-message>neomutt-thread-view anchor<enter><tag-thread><tag-prefix><pipe-message>neomutt-thread-view thread<enter><untag-pattern>~T<enter><enter-command>set pipe_split=no<enter><shell-escape>neomutt-thread-view restore-pager<enter><enter-command>source $HOME/.cache/neomutt-thread-restore.rc<enter>" "browse current thread"
+
+# Select attachments with lf; the helper queues them in the compose screen.
+macro compose a "<shell-escape>neomutt-lf-attach pick<enter><enter-command>source $HOME/.config/mutt/lf-attach.muttrc<enter><shell-escape>neomutt-lf-attach clean<enter>" "attach files with lf"
+bind compose \ea attach-file
+set compose_format = "-- NeoMutt: Compose  a:Attach  Esc-a:Attachment menu  y:Send  |  [Approx. msg size: %l   Atts: %a]%>-"

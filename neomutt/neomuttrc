@@ -1,0 +1,38 @@
+# Gmail account for eqan.ahmad123@gmail.com. The app password lives in login Keychain.
+set from = "eqan.ahmad123@gmail.com"
+set use_from = yes
+set envelope_from = yes
+
+set folder = "~/.local/share/mail/eqan.ahmad123@gmail.com"
+set spoolfile = "+INBOX"
+set mbox_type = Maildir
+mailboxes "=INBOX" "=[Gmail]/Drafts" "=[Gmail]/Spam" "=[Gmail]/Trash" "=[Gmail]/Sent Mail" "=[Gmail]/Starred" "=[Gmail]/All Mail"
+set record = "+[Gmail]/Sent Mail"
+set postponed = "+[Gmail]/Drafts"
+set trash = "+[Gmail]/Trash"
+set imap_user = "eqan.ahmad123@gmail.com"
+set imap_pass = "`/usr/bin/security find-generic-password -a 'eqan.ahmad123@gmail.com' -s 'neomutt-gmail' -w 2>/dev/null`"
+set imap_authenticators = "plain"
+
+set smtp_url = "smtps://eqan.ahmad123@gmail.com@smtp.gmail.com:465/"
+set smtp_pass = "`/usr/bin/security find-generic-password -a 'eqan.ahmad123@gmail.com' -s 'neomutt-gmail' -w 2>/dev/null`"
+set smtp_authenticators = "plain"
+set ssl_force_tls = yes
+
+set editor = "neomutt-editor"
+set edit_headers = no
+set auto_edit = no
+set alias_sort = unsorted
+set sort = reverse-last-date
+set sort_aux = reverse-last-date
+set use_threads = threads
+set collapse_all = no
+set pager_read_delay = 0
+set narrow_tree = yes
+set hide_thread_subject = no
+set mail_check = 10
+set timeout = 10
+set sidebar_visible = yes
+
+source ~/.config/mutt/gruvbox.muttrc
+source ~/.config/mutt/neomutt-bindings.muttrc

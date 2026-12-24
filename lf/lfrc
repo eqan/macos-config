@@ -2,6 +2,7 @@
 set shell sh
 set shellflag "-c"
 set hidden false
+set sortby time
 set icons true
 set drawbox true
 set reverse true
@@ -21,6 +22,7 @@ map e $$nvim "$f"
 map i !bat --paging=always "$f"
 map l open
 map <right> open
+map <enter> open
 map zh set hidden!
 map _ set hidden!
 map \_ set hidden!
@@ -30,6 +32,9 @@ map yy copy
 map dd cut
 map pp paste
 map D delete
+map M cut
+map C copy
+map R rename
 map r rename
 
 map gh cd ~
@@ -37,3 +42,9 @@ map gd cd ~/Desktop
 map gc cd ~/.config
 map gv cd ~/Movies
 map gp cd ~/Pictures
+
+# Rebuild a selected PDF without links, forms, or page annotations.
+cmd sanitize-pdf ${{
+	"$HOME/.local/bin/neomutt-sanitize-pdf" "$f"
+}}
+map P sanitize-pdf

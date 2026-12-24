@@ -1,0 +1,59 @@
+#!/bin/sh
+
+set -eu
+
+version=v1.0.0
+expected_sha256=7f143dde7ecb236e6f8e831d1347a1902cec54073231d759b0043b3c8c1ccc7e
+asset=docxy-cli-macos-aarch64.tar.gz
+download_url="https://github.com/yeroo/docxy/releases/download/$version/$asset"
+target_dir="$HOME/.local/share/docxy"
+
+link_binary() {
+	binary=$1
+	target="$HOME/.local/bin/$binary"
+	source="$target_dir/$binary"
+	if [ -L "$target" ] && [ "$(readlink "$target")" = "$source" ]; then
+		return
+	fi
+	if [ -e "$target" ] || [ -L "$target" ]; then
+		mv "$target" "$target.pre-dotfiles-mac.$(date +%Y%m%d%H%M%S)"
+	fi
+	ln -s "$source" "$target"
+}
+
+if [ -x "$target_dir/docxy" ] && [ -x "$target_dir/xlsxy" ] &&
+	[ -x "$target_dir/docxy-pdf" ] &&
+	"$target_dir/docxy" --version 2>/dev/null | grep -F "$version" >/dev/null; then
+	mkdir -p "$HOME/.local/bin"
+	link_binary xlsxy
+	link_binary docxy-pdf
+	exit 0
+fi
+
+temporary_dir=$(mktemp -d "${TMPDIR:-/tmp}/docxy.XXXXXX")
+trap 'rm -rf "$temporary_dir"' EXIT HUP INT TERM
+archive="$temporary_dir/$asset"
+extract_dir="$temporary_dir/extracted"
+
+curl -fsSL "$download_url" -o "$archive"
+printf '%s  %s\n' "$expected_sha256" "$archive" |
+	env LC_ALL=C /usr/bin/shasum -a 256 -c -
+mkdir -p "$extract_dir"
+env LC_ALL=C tar -xzf "$archive" -C "$extract_dir"
+
+for binary in docxy xlsxy docxy-pdf; do
+	if [ ! -x "$extract_dir/$binary" ]; then
+		printf 'install-docxy: release is missing executable %s\n' "$binary" >&2
+		exit 1
+	fi
+done
+
+mkdir -p "$(dirname "$target_dir")" "$HOME/.local/bin"
+if [ -e "$target_dir" ] || [ -L "$target_dir" ]; then
+	mv "$target_dir" "$target_dir.pre-dotfiles-mac.$(date +%Y%m%d%H%M%S)"
+fi
+mv "$extract_dir" "$target_dir"
+
+link_binary xlsxy
+link_binary docxy-pdf
+printf 'Installed Docxy %s in %s\n' "$version" "$target_dir"

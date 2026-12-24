@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""Toggle AeroSpace gaps between the configured values and zero."""
+
+import json
+import os
+import re
+import stat
+import subprocess
+import sys
+from pathlib import Path
+
+
+HOME = Path.home()
+CONFIG = HOME / ".config/aerospace/aerospace.toml"
+STATE = HOME / ".local/state/aerospace/gap-values.json"
+GAP_KEYS = (
+    "inner.horizontal",
+    "inner.vertical",
+    "outer.left",
+    "outer.bottom",
+    "outer.top",
+    "outer.right",
+)
+
+
+def read_gap_values(text: str) -> dict[str, int]:
+    section = re.search(r"(?ms)^\[gaps\][ \t]*\n(.*?)(?=^\[|\Z)", text)
+    if section is None:
+        raise RuntimeError("[gaps] section not found in AeroSpace config")
+    values: dict[str, int] = {}
+    for key in GAP_KEYS:
+        match = re.search(rf"(?m)^[ \t]*{re.escape(key)}[ \t]*=[ \t]*(-?\d+)[ \t]*(?:#.*)?$", section.group(1))
+        if match is None:
+            raise RuntimeError(f"gap setting {key!r} not found")
+        values[key] = int(match.group(1))
+    return values
+
+
+def replace_gap_values(text: str, values: dict[str, int]) -> str:
+    section = re.search(r"(?ms)^\[gaps\][ \t]*\n(.*?)(?=^\[|\Z)", text)
+    if section is None:
+        raise RuntimeError("[gaps] section not found in AeroSpace config")
+    block = section.group(1)
+    for key in GAP_KEYS:
+        pattern = re.compile(rf"(?m)^([ \t]*{re.escape(key)}[ \t]*=[ \t]*)(-?\d+)([ \t]*(?:#.*)?)$")
+        block, count = pattern.subn(rf"\g<1>{values[key]}\g<3>", block, count=1)
+        if count != 1:
+            raise RuntimeError(f"could not update gap setting {key!r}")
+    return text[: section.start(1)] + block + text[section.end(1) :]
+
+
+def main() -> int:
+    if not CONFIG.is_file():
+        raise RuntimeError(f"AeroSpace config not found: {CONFIG}")
+
+    original_text = CONFIG.read_text()
+    current = read_gap_values(original_text)
+    if STATE.exists():
+        values = json.loads(STATE.read_text())
+        new_text = replace_gap_values(original_text, values)
+        restoring = True
+        message = "AeroSpace gaps restored"
+    else:
+        STATE.parent.mkdir(parents=True, exist_ok=True)
+        STATE.write_text(json.dumps(current))
+        new_text = replace_gap_values(original_text, {key: 0 for key in GAP_KEYS})
+        restoring = False
+        message = "AeroSpace gaps removed"
+
+    mode = stat.S_IMODE(CONFIG.stat().st_mode)
+    temporary = CONFIG.with_suffix(".toml.tmp")
+    temporary.write_text(new_text)
+    os.chmod(temporary, mode)
+    os.replace(temporary, CONFIG)
+    if restoring:
+        STATE.unlink()
+
+    result = subprocess.run(["aerospace", "reload-config"], text=True, capture_output=True)
+    if result.returncode:
+        print(result.stderr.strip() or "AeroSpace config reload failed", file=sys.stderr)
+        return result.returncode
+    print(message)
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except Exception as error:
+        print(f"toggle-aerospace-gaps: {error}", file=sys.stderr)
+        raise SystemExit(1)

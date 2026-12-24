@@ -1,0 +1,1358 @@
+/// <reference path="./glide.d.ts" />
+
+// Migrated from the Zen profile's curated LARBS user.js and Vimium C maps.
+// Glide already ships Betterfox and disables its AI features by default; these
+// preferences preserve the explicit privacy, performance, and desktop choices.
+const zenPrefs = {
+  "font.name.sans-serif.x-western": "Roboto",
+  "font.name.serif.x-western": "Roboto",
+  "font.name.monospace.x-western": "Roboto Mono",
+  "font.name.sans-serif.ar": "Noto Nastaliq Urdu",
+  "font.name.serif.ar": "Noto Nastaliq Urdu",
+  "font.size.variable.x-western": 16,
+  "font.size.fixed.x-western": 14,
+  "browser.startup.page": 1,
+  "browser.startup.homepage": "about:newtab",
+  "browser.sessionstore.restore_pinned_tabs_on_demand": true,
+  // Use Firefox's native recent-tab switcher with Ctrl+Tab, as in Zen.
+  "browser.ctrlTab.recentlyUsedOrder": true,
+  "browser.theme.toolbar-theme": 0,
+  "browser.toolbars.bookmarks.visibility": "never",
+  "ui.key.menuAccessKey": 0,
+  "ui.key.menuAccessKeyFocuses": false,
+  "toolkit.legacyUserProfileCustomizations.stylesheets": true,
+  "media.play-stand-alone": false,
+  "layers.acceleration.disabled": false,
+  "gfx.webrender.enabled": true,
+  "gfx.webrender.all": true,
+  "gfx.canvas.accelerated": true,
+  "media.hardware-video-decoding.enabled": true,
+  "media.hardware-video-decoding.force-enabled": true,
+  "widget.dmabuf.force-enabled": false,
+  "widget.use-xdg-desktop-portal.file-picker": 1,
+  "dom.ipc.processCount": 4,
+  "browser.sessionhistory.max_total_viewers": 2,
+  "browser.sessionstore.interval": 60000,
+  "browser.tabs.unloadOnLowMemory": true,
+  "browser.cache.disk.enable": true,
+  "browser.cache.disk.capacity": 524288,
+  // Bound the in-memory HTTP cache while retaining the disk cache for repeat visits.
+  "browser.cache.memory.capacity": 32768,
+  "toolkit.telemetry.enabled": false,
+  "datareporting.healthreport.uploadEnabled": false,
+  "browser.ping-centre.telemetry": false,
+  "browser.newtabpage.activity-stream.feeds.telemetry": false,
+  "browser.newtabpage.activity-stream.telemetry": false,
+  "privacy.globalprivacycontrol.enabled": true,
+  "network.IDN_show_punycode": true,
+  "permissions.default.desktop-notification": 2,
+  "datareporting.policy.dataSubmissionEnabled": false,
+  "datareporting.usage.uploadEnabled": false,
+  "toolkit.telemetry.unified": false,
+  "toolkit.telemetry.server": "data:,",
+  "toolkit.telemetry.archive.enabled": false,
+  "toolkit.telemetry.newProfilePing.enabled": false,
+  "toolkit.telemetry.shutdownPingSender.enabled": false,
+  "toolkit.telemetry.updatePing.enabled": false,
+  "toolkit.telemetry.bhrPing.enabled": false,
+  "toolkit.telemetry.firstShutdownPing.enabled": false,
+  "toolkit.telemetry.coverage.opt-out": true,
+  "toolkit.coverage.opt-out": true,
+  "toolkit.coverage.endpoint.base": "",
+  "app.shield.optoutstudies.enabled": false,
+  "app.normandy.enabled": false,
+  "app.normandy.api_url": "",
+  "breakpad.reportURL": "",
+  "browser.tabs.crashReporting.sendReport": false,
+  "extensions.getAddons.showPane": false,
+  "extensions.htmlaboutaddons.recommendations.enabled": false,
+  "browser.discovery.enabled": false,
+  "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.addons": false,
+  "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.features": false,
+  "browser.preferences.moreFromMozilla": false,
+  "browser.ml.enable": false,
+  "browser.ml.chat.enabled": false,
+  "browser.ml.chat.menu": false,
+  "browser.ml.linkPreview.enabled": false,
+  "browser.tabs.groups.smart.enabled": false,
+  "browser.newtabpage.activity-stream.showSponsoredTopSites": false,
+  "browser.newtabpage.activity-stream.feeds.section.topstories": false,
+  "browser.newtabpage.activity-stream.showSponsored": false,
+  "browser.newtabpage.activity-stream.showSponsoredCheckboxes": false,
+  "browser.download.manager.addToRecentDocs": false,
+  "browser.nova.enabled": false,
+  "sidebar.revamp": true,
+  "sidebar.verticalTabs": true,
+  "sidebar.visibility": "always-show",
+  "sidebar.backupState": JSON.stringify({
+    command: "",
+    panelOpen: false,
+    launcherWidth: 42,
+    launcherExpanded: false,
+    launcherVisible: true,
+  }),
+};
+
+for (const [name, value] of Object.entries(zenPrefs)) {
+  glide.prefs.set(name, value);
+}
+
+// Give the URL bar and its page actions their own space, followed by the
+// toolbar controls in a fixed order. Firefox then sizes the URL bar to the
+// remaining width instead of stacking buttons over it.
+const pinnedToolbarWidgetId = "adnauseam_rednoise_org-browser-action";
+const obsoleteForcedToolbarWidgetId = "translations-button";
+const toolbarWidgetOrder = [
+  "urlbar-container",
+  "downloads-button",
+  "unified-extensions-button",
+  pinnedToolbarWidgetId,
+  "glide-toolbar-mode-button",
+];
+const toolbarStatePref = glide.prefs.get("browser.uiCustomization.state");
+if (typeof toolbarStatePref === "string") {
+  try {
+    const toolbarState = JSON.parse(toolbarStatePref) as {
+      placements?: Record<string, string[]>;
+      seen?: string[];
+    };
+    const placements = toolbarState.placements;
+    const navBar = placements?.["nav-bar"];
+    if (placements && Array.isArray(navBar)) {
+      for (const widgetId of [...toolbarWidgetOrder, obsoleteForcedToolbarWidgetId]) {
+        for (const area of Object.values(placements)) {
+          if (Array.isArray(area)) {
+            let index = area.indexOf(widgetId);
+            while (index !== -1) {
+              area.splice(index, 1);
+              index = area.indexOf(widgetId);
+            }
+          }
+        }
+      }
+      navBar.push(...toolbarWidgetOrder);
+      toolbarState.seen ??= [];
+      toolbarState.seen = toolbarState.seen.filter(
+        (widgetId) => widgetId !== obsoleteForcedToolbarWidgetId,
+      );
+      if (!toolbarState.seen.includes(pinnedToolbarWidgetId)) {
+        toolbarState.seen.push(pinnedToolbarWidgetId);
+      }
+      glide.prefs.set("browser.uiCustomization.state", JSON.stringify(toolbarState));
+    }
+  } catch (error) {
+    console.warn("Could not pin AdNauseam beside the mode indicator", error);
+  }
+}
+
+const newTabStylesPath = `${glide.path.profile_dir}/chrome/userContent.css`;
+const newTabStylesStart = "/* BEGIN LARBS new-tab cleanup */";
+const newTabStylesEnd = "/* END LARBS new-tab cleanup */";
+const newTabStyles = `${newTabStylesStart}\n@-moz-document url("about:newtab"), url("about:home") {\n  .personalize-button,\n  .personalizeButtonWrapper {\n    display: none !important;\n  }\n}\n${newTabStylesEnd}`;
+void (async () => {
+  const current = await glide.fs.exists(newTabStylesPath)
+    ? await glide.fs.read(newTabStylesPath, "utf8")
+    : "";
+  const start = current.indexOf(newTabStylesStart);
+  const end = current.indexOf(newTabStylesEnd);
+  const updated = start >= 0 && end >= start
+    ? `${current.slice(0, start)}${newTabStyles}${current.slice(end + newTabStylesEnd.length)}`
+    : `${current.trimEnd()}${current ? "\n\n" : ""}${newTabStyles}\n`;
+  await glide.fs.write(newTabStylesPath, updated);
+})().catch((error) => console.error("Could not hide the new-tab customize button", error));
+
+// Keep the vertical tab rail visible in its narrow, collapsed state. The
+// expanded state remains available from Firefox's sidebar toggle.
+glide.o.native_tabs = "show";
+glide.o.newtab_url = "about:newtab";
+glide.g.mapleader = "<Space>";
+
+const switchModes: GlideMode[] = ["normal", "insert", "visual", "command"];
+// Keep native and JS-built date/time segments in insert mode as focus moves
+// between their individual fields.
+glide.o.switch_mode_on_focus = true;
+
+const scrollCurrentSurface = async (
+  direction: "up" | "down" | "top" | "bottom" | "half-up" | "half-down",
+  repeatMultiplier = 1,
+) => {
+  const tab = await glide.tabs.active();
+  try {
+    await glide.content.execute((scrollDirection, multiplier) => {
+      const isVisible = (element: HTMLElement) => {
+        const style = getComputedStyle(element);
+        return style.display !== "none"
+          && style.visibility !== "hidden"
+          && element.getClientRects().length > 0;
+      };
+      const isScrollable = (element: HTMLElement) => {
+        const overflow = getComputedStyle(element).overflowY;
+        return element.scrollHeight > element.clientHeight + 2
+          && overflow !== "visible"
+          && overflow !== "clip";
+      };
+      const dialogs = Array.from(document.querySelectorAll<HTMLElement>(
+        "[role='dialog'], [aria-modal='true'], dialog[open], .artdeco-modal",
+      )).filter(isVisible);
+      const dialog = dialogs[dialogs.length - 1];
+      const active = document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : document.body;
+
+      const nearestScrollable = (start: HTMLElement, boundary?: HTMLElement) => {
+        let element: HTMLElement | null = start;
+        while (element) {
+          if (isScrollable(element)) return element;
+          if (element === boundary) break;
+          element = element.parentElement;
+        }
+        return null;
+      };
+
+      let target = dialog && dialog.contains(active)
+        ? nearestScrollable(active, dialog)
+        : null;
+      if (dialog && !target) {
+        const candidates = [dialog, ...Array.from(dialog.querySelectorAll<HTMLElement>("*"))]
+          .filter((element) => isVisible(element) && isScrollable(element));
+        target = candidates.sort(
+          (left, right) => (right.scrollHeight - right.clientHeight)
+            - (left.scrollHeight - left.clientHeight),
+        )[0] ?? null;
+      }
+      target ??= nearestScrollable(active);
+      target ??= document.scrollingElement as HTMLElement | null;
+      if (!target) return;
+
+      const max = Math.max(0, target.scrollHeight - target.clientHeight);
+      const step = Math.max(48, Math.floor(target.clientHeight * 0.12));
+      const amount = scrollDirection.startsWith("half-")
+        ? Math.max(1, Math.floor(target.clientHeight / 2))
+        : step * multiplier;
+      const next = scrollDirection === "top"
+        ? 0
+        : scrollDirection === "bottom"
+          ? max
+          : scrollDirection === "up" || scrollDirection === "half-up"
+            ? Math.max(0, target.scrollTop - amount)
+            : Math.min(max, target.scrollTop + amount);
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        target.scrollTop = next;
+      } else {
+        // Let sites that already declare native smooth scrolling control their
+        // own animation instead of layering Glide's smooth behavior over it.
+        const behavior = getComputedStyle(target).scrollBehavior === "smooth"
+          ? "auto"
+          : "smooth";
+        target.scrollTo({ top: next, behavior });
+      }
+    }, { tab_id: tab.id, args: [direction, repeatMultiplier] });
+  } catch {
+    // Firefox's built-in PDF viewer is a privileged surface, so content.execute
+    // cannot inspect it. Pass equivalent native keys through to PDF.js instead.
+    const nativeKey = {
+      up: "<ArrowUp>",
+      down: "<ArrowDown>",
+      top: "<Home>",
+      bottom: "<End>",
+      "half-up": "<PageUp>",
+      "half-down": "<PageDown>",
+    }[direction];
+    const repeats = direction === "up" || direction === "down"
+      ? Math.max(1, repeatMultiplier)
+      : 1;
+    await glide.keys.send(nativeKey.repeat(repeats), { skip_mappings: true });
+  }
+};
+let lastScrollRepeat: {
+  direction: "up" | "down";
+  at: number;
+  multiplier: number;
+} | undefined;
+const scrollWithVimKey = async (direction: "up" | "down") => {
+  const now = performance.now();
+  const multiplier = lastScrollRepeat
+    && lastScrollRepeat.direction === direction
+    && now - lastScrollRepeat.at <= 180
+    ? Math.min(lastScrollRepeat.multiplier + 1, 5)
+    : 1;
+  lastScrollRepeat = { direction, at: now, multiplier };
+  await scrollCurrentSurface(direction, multiplier);
+};
+
+const extensionsPanelIsOpen = () => {
+  const panel = document.getElementById("unified-extensions-panel");
+  return panel !== null && !panel.hasAttribute("hidden");
+};
+
+window.addEventListener("keydown", (event) => {
+  if (!extensionsPanelIsOpen() || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.key !== "j" && event.key !== "k") return;
+
+  event.preventDefault();
+  event.stopPropagation();
+  void glide.keys.send(event.key === "j" ? "<ArrowDown>" : "<ArrowUp>", {
+    skip_mappings: true,
+  });
+}, true);
+
+const moveExtensionsWithVim = async (direction: "up" | "down") => {
+  if (!extensionsPanelIsOpen()) return false;
+  await glide.keys.send(direction === "down" ? "<ArrowDown>" : "<ArrowUp>", {
+    skip_mappings: true,
+  });
+  return true;
+};
+
+glide.keymaps.set("normal", "j", async () => {
+  if (await moveExtensionsWithVim("down")) return;
+  await scrollWithVimKey("down");
+}, {
+  description: "Scroll the current page or dialog down",
+});
+glide.keymaps.set("normal", "k", async () => {
+  if (await moveExtensionsWithVim("up")) return;
+  await scrollWithVimKey("up");
+}, {
+  description: "Scroll the current page or dialog up",
+});
+glide.keymaps.set("normal", "gg", () => scrollCurrentSurface("top"), {
+  description: "Scroll the current page or dialog to the top",
+});
+glide.keymaps.set("normal", "G", () => scrollCurrentSurface("bottom"), {
+  description: "Scroll the current page or dialog to the bottom",
+});
+glide.keymaps.set("normal", "<C-d>", () => scrollCurrentSurface("half-down"), {
+  description: "Scroll half a page or dialog down",
+});
+glide.keymaps.set("normal", "<C-u>", () => scrollCurrentSurface("half-up"), {
+  description: "Scroll half a page or dialog up",
+});
+
+const temporalFieldIsFocused = async () => {
+  const tab = await glide.tabs.active();
+  return glide.content.execute(() => {
+    if (!document.hasFocus()) return false;
+    let field = document.activeElement;
+    while (field?.shadowRoot?.activeElement) field = field.shadowRoot.activeElement;
+    if (!(field instanceof Element)) return false;
+
+    const control = field.closest(
+      "input, select, textarea, [role='spinbutton'], [role='textbox'], [role='combobox'], [contenteditable='true'], [tabindex]",
+    );
+    if (!control) return false;
+
+    const type = control instanceof HTMLInputElement ? control.type : "";
+    const temporalType = ["date", "time", "datetime-local", "month", "week"].includes(type);
+    const labelledBy = control.getAttribute("aria-labelledby")
+      ?.split(/\s+/).map((id) => document.getElementById(id)?.textContent ?? "").join(" ");
+    const labels = control instanceof HTMLInputElement
+      ? Array.from(control.labels ?? []).map((label) => label.textContent ?? "").join(" ")
+      : "";
+    const group = control.closest("fieldset, [role='group']");
+    const description = [
+      control.getAttribute("aria-label"), labelledBy, labels,
+      control.getAttribute("name"), control.id, control.getAttribute("class"),
+      control.getAttribute("placeholder"), group?.getAttribute("aria-label"),
+      group?.querySelector("legend")?.textContent,
+    ].filter(Boolean).join(" ").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[_-]/g, " ");
+
+    return temporalType || /\b(date|time|dob|birth|birthday|day|month|year|hour|minute|second|am|pm|yyyy|mm|dd)\b/i.test(description);
+  }, { tab_id: tab.id });
+};
+
+const temporalFocusMessengers = new Map<
+  number,
+  glide.ParentMessenger<{ temporal_field_focused: null }>
+>();
+
+const installTemporalFocusListener = (tabId: number) => {
+  let messenger = temporalFocusMessengers.get(tabId);
+  if (!messenger) {
+    messenger = glide.messengers.create<{ temporal_field_focused: null }>((message) => {
+      if (message.name !== "temporal_field_focused") return;
+      void browser.tabs.query({ active: true, currentWindow: true }).then(([tab]) => {
+        const modeConfig = glide.modes.get(glide.ctx.mode);
+        const switchOnFocus = modeConfig?.switch_mode_on_focus ?? glide.o.switch_mode_on_focus;
+        if (tab?.id === tabId && switchOnFocus) {
+          return glide.excmds.execute("mode_change insert");
+        }
+      });
+    });
+    temporalFocusMessengers.set(tabId, messenger);
+  }
+
+  messenger.content.execute((contentMessenger) => {
+    const page = window as typeof window & Record<string, unknown>;
+    const listenerKey = "__larbsTemporalFocusListener";
+    for (const oldKey of [listenerKey, "__larbsDateFieldModeListener"]) {
+      const oldListener = page[oldKey];
+      if (typeof oldListener === "function") {
+        document.removeEventListener("focusin", oldListener as EventListener, true);
+        delete page[oldKey];
+      }
+    }
+
+    const onFocus = (event: Event) => {
+      const target = event.target instanceof Element ? event.target : document.activeElement;
+      if (!(target instanceof Element)) return;
+      let field: Element = target;
+      let nested = field.shadowRoot?.activeElement;
+      while (nested) {
+        field = nested;
+        nested = field.shadowRoot?.activeElement;
+      }
+
+      const control = field.closest(
+        "input, select, textarea, [role='spinbutton'], [role='textbox'], [role='combobox'], [contenteditable='true'], [tabindex]",
+      );
+      if (!control) return;
+
+      const type = control instanceof HTMLInputElement ? control.type : "";
+      const temporalType = ["date", "time", "datetime-local", "month", "week"].includes(type);
+      const labelledBy = control.getAttribute("aria-labelledby")
+        ?.split(/\s+/).map((id) => document.getElementById(id)?.textContent ?? "").join(" ");
+      const labels = control instanceof HTMLInputElement
+        ? Array.from(control.labels ?? []).map((label) => label.textContent ?? "").join(" ")
+        : "";
+      const group = control.closest("fieldset, [role='group']");
+      const description = [
+        control.getAttribute("aria-label"), labelledBy, labels,
+        control.getAttribute("name"), control.id, control.getAttribute("class"),
+        control.getAttribute("placeholder"), group?.getAttribute("aria-label"),
+        group?.querySelector("legend")?.textContent,
+      ].filter(Boolean).join(" ").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[_-]/g, " ");
+
+      if (temporalType || /\b(date|time|dob|birth|birthday|day|month|year|hour|minute|second|am|pm|yyyy|mm|dd)\b/i.test(description)) {
+        contentMessenger.send("temporal_field_focused");
+      }
+    };
+    page[listenerKey] = onFocus;
+    document.addEventListener("focusin", onFocus, true);
+  }, { tab_id: tabId });
+};
+
+const installTemporalFocusListeners = async () => {
+  const tabs = await browser.tabs.query({ currentWindow: true });
+  for (const tab of tabs) {
+    if (tab.id !== undefined && /^https?:/.test(tab.url ?? "")) {
+      installTemporalFocusListener(tab.id);
+    }
+  }
+};
+
+glide.autocmds.create("UrlEnter", /.*/, ({ tab_id, url }) => {
+  if (/^https?:/.test(url)) installTemporalFocusListener(tab_id);
+});
+void installTemporalFocusListeners();
+browser.tabs.onRemoved.addListener((tabId) => temporalFocusMessengers.delete(tabId));
+
+glide.autocmds.create("ModeChanged", "insert:normal", () => {
+  void temporalFieldIsFocused().then((focused) => {
+    if (focused) return glide.excmds.execute("mode_change insert");
+  });
+});
+
+// Glide's default `i` mapping moves left, which jumps to the previous segment
+// in native date/time controls. Preserve the segment there; keep Vim behavior
+// for other editable fields.
+glide.keymaps.set("normal", "i", async () => {
+  const command = await temporalFieldIsFocused()
+    ? "mode_change insert"
+    : "mode_change insert --automove=left";
+  await glide.excmds.execute(command);
+}, { description: "Enter insert mode" });
+
+glide.keymaps.set(switchModes, "<A-j>", "tab_next", {
+  description: "Next tab",
+});
+glide.keymaps.set(switchModes, "<A-k>", "tab_prev", {
+  description: "Previous tab",
+});
+glide.keymaps.set(switchModes, "<A-p>", "tab_pin_toggle", {
+  description: "Pin or unpin the current tab",
+});
+
+for (let index = 1; index <= 8; index++) {
+  glide.keymaps.set(["normal", "insert"], `<A-${index}>`, async () => {
+    const tabs = await browser.tabs.query({ currentWindow: true });
+    const tab = tabs[index - 1];
+    if (tab?.id !== undefined) {
+      await browser.tabs.update(tab.id, { active: true });
+    }
+  }, { description: `Switch to tab ${index}` });
+}
+
+glide.keymaps.set(["normal", "insert"], "<A-9>", async () => {
+  const tabs = await browser.tabs.query({ currentWindow: true });
+  const lastTab = tabs[tabs.length - 1];
+  if (lastTab?.id !== undefined) {
+    await browser.tabs.update(lastTab.id, { active: true });
+  }
+}, { description: "Switch to last tab" });
+
+glide.keymaps.set("normal", "o", async () => {
+  await glide.keys.send("<C-l>", { skip_mappings: true });
+}, { description: "Open address/search bar in this tab" });
+
+// Keep `f` as the hint opener, but never treat an accidental second `f` as a
+// hint label. Require a typed label to choose a page element.
+glide.o.hint_chars = "hjklasdgyuiopqwertnmzxcvb";
+glide.o.hint_size = "13px";
+glide.keymaps.set("normal", "f", () => {
+  glide.hints.show({ auto_activate: false });
+}, { description: "Show page hints without auto-selecting" });
+
+const downloadHintedResource: glide.HintAction = async ({ content }) => {
+  const url = await content.execute((target) => {
+    if (target instanceof HTMLAnchorElement) return target.href;
+    if (target instanceof HTMLImageElement) return target.currentSrc || target.src;
+    if (target instanceof HTMLMediaElement) {
+      return target.currentSrc
+        || target.src
+        || target.querySelector<HTMLSourceElement>("source[src]")?.src
+        || "";
+    }
+    return "";
+  });
+
+  if (!/^https?:\/\//i.test(url)) {
+    console.warn("The selected element has no directly downloadable URL", url);
+    return;
+  }
+
+  try {
+    const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
+    // Use the native Save As picker; the configured file portal opens it in lf.
+    await browser.downloads.download({
+      url,
+      saveAs: true,
+      incognito: tab?.incognito ?? false,
+    });
+  } catch (error) {
+    console.warn("Could not start the selected download", error);
+  }
+};
+
+glide.keymaps.set("normal", ";d", () => {
+  glide.hints.show({
+    selector: "a[href]",
+    auto_activate: false,
+    action: downloadHintedResource,
+  });
+}, { description: "Hint a link and save it" });
+glide.keymaps.set("normal", ";i", () => {
+  glide.hints.show({
+    selector: "img",
+    auto_activate: false,
+    action: downloadHintedResource,
+  });
+}, { description: "Hint and save an image" });
+glide.keymaps.set("normal", ";m", () => {
+  glide.hints.show({
+    selector: "video, audio",
+    auto_activate: false,
+    action: downloadHintedResource,
+  });
+}, { description: "Hint and save audio or video" });
+glide.keymaps.set("normal", ";;", () => {}, {
+  description: "Dismiss hint command suggestions",
+});
+
+type GlideQuickmark = { name: string; url: string; title: string };
+const quickmarksStorageKey = "larbsGlideQuickmarks";
+let quickmarks: GlideQuickmark[] = [];
+const isGlideQuickmark = (value: unknown): value is GlideQuickmark => {
+  if (typeof value !== "object" || value === null) return false;
+  const item = value as Record<string, unknown>;
+  return typeof item.name === "string"
+    && typeof item.url === "string"
+    && /^https?:\/\//i.test(item.url)
+    && typeof item.title === "string";
+};
+const quickmarksReady = new Promise<void>((resolve) => {
+  glide.autocmds.create("ConfigLoaded", () => {
+    void browser.storage.local.get(quickmarksStorageKey).then((saved) => {
+      const stored = saved[quickmarksStorageKey];
+      if (Array.isArray(stored)) quickmarks = stored.filter(isGlideQuickmark);
+    }).catch((error) => {
+      console.warn("Could not load Glide quickmarks", error);
+    }).finally(resolve);
+  });
+});
+
+const saveQuickmark = async (nameInput: string) => {
+  const name = nameInput.trim();
+  if (!name || name.length > 64) return;
+
+  const tab = await glide.tabs.active();
+  const url = tab.url ?? "";
+  if (!/^https?:\/\//i.test(url)) return;
+
+  await quickmarksReady;
+  const quickmark = { name, url, title: tab.title || url };
+  quickmarks = [
+    ...quickmarks.filter((item) => item.name.toLowerCase() !== name.toLowerCase()),
+    quickmark,
+  ];
+  await browser.storage.local.set({ [quickmarksStorageKey]: quickmarks });
+};
+
+const showQuickmarkPicker = async (remove = false) => {
+  await quickmarksReady;
+  const entries = [...quickmarks].sort((left, right) =>
+    left.name.localeCompare(right.name),
+  );
+  const options = entries.length
+    ? entries.map((item) => ({
+      label: item.name,
+      description: remove ? item.url : item.title,
+      execute: async () => {
+        if (remove) {
+          quickmarks = quickmarks.filter((saved) => saved.name !== item.name);
+          await browser.storage.local.set({ [quickmarksStorageKey]: quickmarks });
+          return;
+        }
+        const tab = await glide.tabs.active();
+        if (tab.url !== item.url) {
+          await browser.tabs.update(tab.id, { url: item.url });
+        }
+      },
+    }))
+    : [{
+      label: "No quickmarks saved",
+      description: "Use ;Q to save the current page",
+      execute: () => {},
+    }];
+
+  await glide.commandline.show({
+    title: remove ? "Delete quickmark" : "Quickmarks",
+    options,
+  });
+};
+
+glide.keymaps.set("normal", ";q", () => showQuickmarkPicker(), {
+  description: "Fuzzy-search and open a quickmark",
+});
+glide.keymaps.set("normal", ";Q", async () => {
+  await glide.commandline.show({
+    title: "Save quickmark · type a name",
+    options: [{
+      label: "Save current page",
+      description: "Press Enter to save or replace this name",
+      matches: ({ input }) => input.trim().length > 0,
+      execute: async ({ input }) => {
+        try {
+          await saveQuickmark(input);
+        } catch (error) {
+          console.warn("Could not save Glide quickmark", error);
+        }
+      },
+    }],
+  });
+}, { description: "Save the current page as a quickmark" });
+glide.keymaps.set("normal", ";D", () => showQuickmarkPicker(true), {
+  description: "Delete a quickmark",
+});
+
+type GlideScrollMark = { url: string; x: number; y: number };
+const scrollMarksStorageKey = "larbsGlideScrollMarks";
+let scrollMarks: Record<string, GlideScrollMark> = {};
+const isGlideScrollMark = (value: unknown): value is GlideScrollMark => {
+  if (typeof value !== "object" || value === null) return false;
+  const mark = value as Record<string, unknown>;
+  return typeof mark.url === "string"
+    && /^https?:\/\//i.test(mark.url)
+    && typeof mark.x === "number"
+    && typeof mark.y === "number";
+};
+const scrollMarksReady = new Promise<void>((resolve) => {
+  glide.autocmds.create("ConfigLoaded", () => {
+    void browser.storage.local.get(scrollMarksStorageKey).then((saved) => {
+      const stored = saved[scrollMarksStorageKey];
+      if (typeof stored === "object" && stored !== null && !Array.isArray(stored)) {
+        scrollMarks = Object.fromEntries(
+          Object.entries(stored).filter(([key, mark]) =>
+            /^[a-z]$/i.test(key) && isGlideScrollMark(mark),
+          ),
+        ) as Record<string, GlideScrollMark>;
+      }
+    }).catch((error) => {
+      console.warn("Could not load Glide scroll marks", error);
+    }).finally(resolve);
+  });
+});
+
+const saveScrollMark = async (key: string) => {
+  await scrollMarksReady;
+  const tab = await glide.tabs.active();
+  const mark = await glide.content.execute(() => ({
+    url: location.href,
+    x: window.scrollX,
+    y: window.scrollY,
+  }), { tab_id: tab });
+  if (!isGlideScrollMark(mark)) return;
+
+  scrollMarks[key] = mark;
+  await browser.storage.local.set({ [scrollMarksStorageKey]: scrollMarks });
+};
+
+const navigateToScrollMark = (tabId: number, url: string) => new Promise<void>((resolve, reject) => {
+  let settled = false;
+  let timeout: ReturnType<typeof setTimeout> | undefined;
+  let settleTimer: ReturnType<typeof setTimeout> | undefined;
+  const cleanup = () => {
+    if (settleTimer !== undefined) clearTimeout(settleTimer);
+    if (timeout !== undefined) clearTimeout(timeout);
+    browser.tabs.onUpdated.removeListener(onUpdated);
+  };
+  const finish = () => {
+    if (settled) return;
+    settled = true;
+    cleanup();
+    resolve();
+  };
+  const fail = (error: unknown) => {
+    if (settled) return;
+    settled = true;
+    cleanup();
+    reject(error);
+  };
+  const onUpdated = (
+    updatedTabId: number,
+    changeInfo: Browser.Tabs.OnUpdatedChangeInfoType,
+  ) => {
+    if (updatedTabId === tabId && changeInfo.status === "complete") {
+      settleTimer = setTimeout(finish, 100);
+    }
+  };
+  timeout = setTimeout(finish, 15_000);
+  browser.tabs.onUpdated.addListener(onUpdated);
+  void browser.tabs.update(tabId, { url }).catch(fail);
+});
+
+const jumpToScrollMark = async (key: string) => {
+  await scrollMarksReady;
+  const mark = scrollMarks[key];
+  if (!mark) return;
+
+  try {
+    const tab = await glide.tabs.active();
+    const documentUrl = (url: string) => {
+      const parsed = new URL(url);
+      parsed.hash = "";
+      return parsed.href;
+    };
+    if (!tab.url || documentUrl(tab.url) !== documentUrl(mark.url)) {
+      await navigateToScrollMark(tab.id, mark.url);
+    }
+    let restored = false;
+    for (let attempt = 0; attempt < 20; attempt++) {
+      restored = await glide.content.execute((left, top) => {
+        const root = document.documentElement;
+        const oldBehavior = root.style.getPropertyValue("scroll-behavior");
+        const oldPriority = root.style.getPropertyPriority("scroll-behavior");
+        root.style.setProperty("scroll-behavior", "auto", "important");
+        try {
+          window.scrollTo(left, top);
+          const pageWidth = Math.max(root.scrollWidth, document.body?.scrollWidth ?? 0);
+          const pageHeight = Math.max(root.scrollHeight, document.body?.scrollHeight ?? 0);
+          const maxX = Math.max(0, pageWidth - window.innerWidth);
+          const maxY = Math.max(0, pageHeight - window.innerHeight);
+          return maxX >= left - 2
+            && maxY >= top - 2
+            && Math.abs(window.scrollX - left) < 2
+            && Math.abs(window.scrollY - top) < 2;
+        } finally {
+          if (oldBehavior) {
+            root.style.setProperty("scroll-behavior", oldBehavior, oldPriority);
+          } else {
+            root.style.removeProperty("scroll-behavior");
+          }
+        }
+      }, { tab_id: tab, args: [mark.x, mark.y] });
+      if (restored) break;
+      if (attempt < 19) {
+        await new Promise<void>((resolve) => setTimeout(resolve, 150));
+      }
+    }
+    if (!restored) {
+      console.warn(`Scroll mark ${key} could not reach its saved position after page load`);
+    }
+  } catch (error) {
+    console.warn(`Could not jump to scroll mark ${key}`, error);
+  }
+};
+
+for (const key of "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ") {
+  glide.keymaps.set("normal", `m${key}` as `m${string}`, async () => {
+    try {
+      await saveScrollMark(key);
+    } catch (error) {
+      console.warn(`Could not save scroll mark ${key}`, error);
+    }
+  }, { description: `Save scroll position as ${key}` });
+  glide.keymaps.set("normal", `'${key}` as `'${string}`, () => jumpToScrollMark(key), {
+    description: `Jump to scroll mark ${key}`,
+  });
+}
+
+glide.keymaps.set("normal", "/", async () => {
+  await glide.findbar.open();
+}, { description: "Find text in the current page" });
+glide.keymaps.set("normal", "n", async () => {
+  await glide.findbar.next_match();
+}, { description: "Find the next page match" });
+glide.keymaps.set("normal", "N", async () => {
+  await glide.findbar.previous_match();
+}, { description: "Find the previous page match" });
+
+const escapeModes: GlideMode[] = [
+  ...switchModes,
+  "ignore",
+  "op-pending",
+];
+glide.keymaps.set(escapeModes, "<Esc>", async () => {
+  if (glide.commandline.is_active()) {
+    await glide.commandline.close();
+    return;
+  }
+  if (glide.findbar.is_open()) {
+    await glide.findbar.close();
+    return;
+  }
+
+  const hints = document.getElementById("glide-hints-container");
+  if (hints && getComputedStyle(hints).display !== "none" && hints.childElementCount > 0) {
+    await glide.excmds.execute("hints_remove");
+    return;
+  }
+
+  await glide.keys.send("<Esc>", { skip_mappings: true });
+  await glide.excmds.execute("clear");
+  if (["insert", "visual", "op-pending"].includes(glide.ctx.mode)) {
+    await glide.excmds.execute("mode_change normal");
+  }
+}, { description: "Close the active popup, page search, hints, or notices" });
+
+// Keep the unified Extensions button available for native action popups.
+const unifiedExtensionsButton = document.getElementById("unified-extensions-button");
+unifiedExtensionsButton?.removeAttribute("hidden");
+unifiedExtensionsButton?.setAttribute("tooltiptext", "Extensions");
+
+// To Google Translate has no toolbar action, but its page command opens this
+// same Google Translate URL. Keep that flow available on Alt+Shift+T.
+const translateCurrentPage = async () => {
+  const tab = await glide.tabs.active();
+  if (!tab.url || !/^https?:\/\//i.test(tab.url)) return;
+
+  const targetLanguage = (navigator.language || "en").toLowerCase().split("-")[0];
+  const translateUrl = new URL("https://translate.google.com/translate");
+  translateUrl.searchParams.set("sl", "auto");
+  translateUrl.searchParams.set("tl", targetLanguage || "en");
+  translateUrl.searchParams.set("u", tab.url);
+  await browser.tabs.create({ active: true, url: translateUrl.href });
+};
+
+// Keep Firefox's native Downloads control and remove state left by the retired
+// custom progress and result indicators.
+const downloadsButton = document.getElementById("downloads-button");
+const oldDownloadState = glide.g as typeof glide.g & {
+  larbsDownloadFailure?: { detachListeners?: () => void };
+};
+oldDownloadState.larbsDownloadFailure?.detachListeners?.();
+delete oldDownloadState.larbsDownloadFailure;
+downloadsButton?.removeAttribute("hidden");
+downloadsButton?.setAttribute("tooltiptext", "Downloads");
+downloadsButton?.removeAttribute("data-glide-download-failed");
+downloadsButton?.removeAttribute("data-glide-download-result");
+downloadsButton?.removeAttribute("data-glide-download-active");
+downloadsButton?.removeAttribute("data-glide-download-state");
+downloadsButton?.removeAttribute("data-glide-download-complete");
+downloadsButton?.removeAttribute("data-glide-download-indeterminate");
+downloadsButton?.removeAttribute("data-glide-download-paused");
+downloadsButton?.style.removeProperty("--glide-download-progress");
+downloadsButton?.querySelectorAll(".glide-download-indicator-label, .glide-download-error-badge")
+  .forEach((indicator) => indicator.remove());
+
+const toggleExtensionPicker = async () => {
+  if (glide.commandline.is_active()) {
+    await glide.commandline.close();
+    return;
+  }
+
+  let extensions: Array<{
+    name: string;
+    enabled: boolean;
+    optionsUrl?: string;
+  }>;
+  try {
+    extensions = (await browser.management.getAll())
+      .filter((addon) => addon.type === "extension")
+      .map((addon) => ({
+        name: addon.name,
+        enabled: addon.enabled,
+        optionsUrl: addon.optionsUrl,
+      }));
+  } catch (error) {
+    console.warn("Management API unavailable; listing installed extensions", error);
+    extensions = (await glide.addons.list("extension")).map((addon) => ({
+      name: addon.name,
+      enabled: addon.active,
+    }));
+  }
+
+  extensions.sort((left, right) => left.name.localeCompare(right.name));
+  if (!extensions.length) {
+    await browser.tabs.create({ active: true, url: "about:addons" });
+    return;
+  }
+
+  await glide.commandline.show({
+    title: "Extensions",
+    options: extensions.map((addon) => {
+      const optionsUrl = addon.optionsUrl?.startsWith("addons://")
+        ? undefined
+        : addon.optionsUrl;
+      return {
+        label: addon.name,
+        description: !addon.enabled
+          ? "Disabled · open Add-ons Manager"
+          : optionsUrl
+            ? "Open settings"
+            : "Open Add-ons Manager",
+        execute: async () => {
+          await browser.tabs.create({
+            active: true,
+            url: optionsUrl || "about:addons",
+          });
+        },
+      };
+    }),
+  });
+};
+
+const openNewTabAddress = async () => {
+  await browser.tabs.create({ active: true, url: "about:newtab" });
+  await glide.keys.send("<C-l>", { skip_mappings: true });
+};
+
+glide.keymaps.set("normal", "O", openNewTabAddress, {
+  description: "Open address/search bar in a new tab",
+});
+glide.keymaps.set("normal", "t", openNewTabAddress, {
+  description: "New tab focused on address/search",
+});
+glide.keymaps.set("normal", "T", async () => {
+  await glide.commandline.show({ input: "tab " });
+}, { description: "Fuzzy-search open tabs" });
+
+glide.keymaps.set(switchModes, "<A-s>", async () => {
+  await browser.tabs.create({ active: true, url: "about:preferences" });
+}, { description: "Open browser settings" });
+glide.keymaps.set(switchModes, "<A-e>", async () => {
+  glide.hints.show({
+    location: "browser-ui",
+    selector: "#unified-extensions-button",
+    auto_activate: true,
+  });
+  // Firefox deliberately opens this popup without autofocus. Move keyboard
+  // focus from the toolbar into its first extension row after it has opened.
+  await new Promise<void>((resolve) => setTimeout(resolve, 200));
+  await glide.keys.send("<Tab>", { skip_mappings: true });
+  unifiedExtensionsButton?.setAttribute("data-glide-keyboard-highlight", "true");
+  setTimeout(() => {
+    unifiedExtensionsButton?.removeAttribute("data-glide-keyboard-highlight");
+  }, 1200);
+}, { description: "Open attached Extensions panel" });
+glide.keymaps.set(switchModes, "<A-S-e>", toggleExtensionPicker, {
+  description: "Toggle the text-based extension picker",
+});
+glide.keymaps.set(switchModes, "<A-S-t>", translateCurrentPage, {
+  description: "Translate the current page with Google Translate",
+});
+glide.keymaps.set(switchModes, "<A-C-e>", async () => {
+  await browser.tabs.create({ active: true, url: "about:addons" });
+}, { description: "Manage installed extensions" });
+// Dark Reader keyboard shortcuts are managed in about:addons. Keep Alt+i
+// unmapped here so it remains available for a manually chosen extension key.
+glide.keymaps.set(switchModes, "<A-h>", async () => {
+  await glide.keys.send("<C-h>", { skip_mappings: true });
+}, { description: "Toggle history sidebar" });
+glide.keymaps.set(switchModes, "<A-S-h>", async () => {
+  await glide.keys.send("<C-S-h>", { skip_mappings: true });
+}, { description: "Open history library" });
+glide.keymaps.set(switchModes, "<A-b>", async () => {
+  await glide.keys.send("<C-b>", { skip_mappings: true });
+}, { description: "Toggle bookmarks sidebar" });
+glide.keymaps.set(switchModes, "<A-S-d>", async () => {
+  await browser.tabs.create({ active: true, url: "about:downloads" });
+}, { description: "Open Downloads page" });
+glide.keymaps.set(switchModes, "<A-d>", async () => {
+  glide.hints.show({
+    location: "browser-ui",
+    selector: "#downloads-button",
+    auto_activate: true,
+  });
+  await new Promise<void>((resolve) => setTimeout(resolve, 200));
+  await glide.keys.send("<Tab>", { skip_mappings: true });
+  downloadsButton?.setAttribute("data-glide-keyboard-highlight", "true");
+  setTimeout(() => {
+    downloadsButton?.removeAttribute("data-glide-keyboard-highlight");
+  }, 1200);
+}, { description: "Open Downloads popup" });
+glide.keymaps.set(switchModes, "<A-c>", "config_edit", {
+  description: "Edit Glide config",
+});
+
+const closeCurrentTab = async () => {
+  const tab = await glide.tabs.active();
+  if (!tab.pinned) {
+    const tabs = await browser.tabs.query({ currentWindow: true });
+    const unpinnedTabs = tabs.filter((candidate) => !candidate.pinned);
+    if (unpinnedTabs.length === 1) {
+      const newTab = await browser.tabs.create({
+        active: true,
+        url: glide.o.newtab_url,
+      });
+      try {
+        await browser.tabs.remove(tab.id);
+      } catch (error) {
+        if (newTab.id !== undefined) {
+          await browser.tabs.remove(newTab.id);
+        }
+        await browser.tabs.update(tab.id, { active: true });
+        console.warn("Could not close the last unpinned tab", error);
+      }
+      return;
+    }
+
+    await glide.excmds.execute("tab_close");
+    return;
+  }
+
+  // Glide cannot unload the active tab. Prefer an unpinned tab, then unload
+  // this one; the migrated Zen stylesheet dims tabs marked as pending.
+  const tabs = await browser.tabs.query({ currentWindow: true });
+  const index = tabs.findIndex((candidate) => candidate.id === tab.id);
+  const otherTabs = index >= 0
+    ? [...tabs.slice(index + 1), ...tabs.slice(0, index).reverse()]
+    : tabs.filter((candidate) => candidate.id !== tab.id);
+  const nextTab = otherTabs.find(
+    (candidate) => !candidate.pinned && candidate.discarded !== true,
+  ) ?? otherTabs.find((candidate) => !candidate.pinned);
+  let temporaryTabId: number | undefined;
+
+  if (nextTab?.id !== undefined) {
+    await browser.tabs.update(nextTab.id, { active: true });
+  } else {
+    const temporaryTab = await browser.tabs.create({
+      active: true,
+      url: glide.o.newtab_url,
+    });
+    temporaryTabId = temporaryTab.id;
+  }
+
+  try {
+    await glide.tabs.unload(tab);
+  } catch (error) {
+    await browser.tabs.update(tab.id, { active: true });
+    if (temporaryTabId !== undefined) {
+      await browser.tabs.remove(temporaryTabId);
+    }
+    console.warn("Could not unload the pinned tab", error);
+  }
+};
+glide.keymaps.set("normal", "x", closeCurrentTab, {
+  description: "Close tab or unload pinned tab",
+});
+// Keep Ctrl+W's close-tab behavior consistent across page modes, while leaving
+// command-line word editing unchanged.
+glide.keymaps.set(["normal", "insert", "visual"], "<C-w>", closeCurrentTab, {
+  description: "Close tab or unload pinned tab",
+});
+glide.keymaps.set("normal", "X", "tab_reopen", {
+  description: "Reopen last closed tab",
+});
+glide.keymaps.set("normal", "J", "tab_next", {
+  description: "Next tab",
+});
+glide.keymaps.set("normal", "K", "tab_prev", {
+  description: "Previous tab",
+});
+const moveSuggestionOrSwitchTab = async (direction: "up" | "down") => {
+  if (await glide.ctx.is_editing()) {
+    await glide.keys.send(direction === "down" ? "<ArrowDown>" : "<ArrowUp>", {
+      skip_mappings: true,
+    });
+    return;
+  }
+  await glide.excmds.execute(direction === "down" ? "tab_next" : "tab_prev");
+};
+glide.keymaps.set(["normal", "insert"], "<C-j>", async () => {
+  await moveSuggestionOrSwitchTab("down");
+}, { description: "Next suggestion or tab" });
+glide.keymaps.set(["normal", "insert"], "<C-k>", async () => {
+  await moveSuggestionOrSwitchTab("up");
+}, { description: "Previous suggestion or tab" });
+glide.keymaps.set("normal", "H", "back", {
+  description: "Go back",
+});
+glide.keymaps.set("normal", "L", "forward", {
+  description: "Go forward",
+});
+glide.keymaps.set("normal", "r", "reload", {
+  description: "Reload page",
+});
+glide.keymaps.set("normal", "R", "reload_hard", {
+  description: "Hard reload page",
+});
+
+type TabSaverMode = "off" | "moderate" | "balanced" | "maximum";
+type TabSaverState = {
+  mode: TabSaverMode;
+  generation: number;
+  running: boolean;
+  userSelectedMode: boolean;
+  inaccessibleTabs: Map<number, string>;
+  intervalId?: ReturnType<typeof setInterval>;
+  detachListeners?: () => void;
+  ready: Promise<void>;
+};
+
+const tabSaverGlobals = glide.g as typeof glide.g & {
+  larbsTabSaver?: TabSaverState;
+};
+
+const tabSaverPresets: Record<TabSaverMode, { label: string; idleMinutes: number }> = {
+  off: { label: "Off", idleMinutes: Infinity },
+  moderate: { label: "Moderate · 2 hours", idleMinutes: 120 },
+  balanced: { label: "Balanced · 1 hour", idleMinutes: 60 },
+  maximum: { label: "Maximum · 30 minutes", idleMinutes: 30 },
+};
+const tabSaverStorageKey = "larbsGlideTabSaverMode";
+// Keep active job applications and live meetings available in every preset.
+const tabSaverKeepAliveHosts = [
+  "linkedin.com",
+  "meet.google.com",
+  "teams.microsoft.com",
+  "zoom.us",
+];
+
+const previousTabSaver = tabSaverGlobals.larbsTabSaver;
+if (previousTabSaver) {
+  previousTabSaver.generation++;
+  if (previousTabSaver.intervalId !== undefined) {
+    clearInterval(previousTabSaver.intervalId);
+  }
+  previousTabSaver.detachListeners?.();
+}
+
+const tabSaverState: TabSaverState = {
+  mode: "balanced",
+  generation: previousTabSaver?.generation ?? 1,
+  running: false,
+  userSelectedMode: false,
+  inaccessibleTabs: new Map(),
+  ready: Promise.resolve(),
+};
+tabSaverGlobals.larbsTabSaver = tabSaverState;
+
+tabSaverState.ready = new Promise<void>((resolve) => {
+  glide.autocmds.create("ConfigLoaded", () => {
+    void browser.storage.local.get(tabSaverStorageKey).then((saved) => {
+      const mode = saved[tabSaverStorageKey];
+      if (
+        !tabSaverState.userSelectedMode
+        && typeof mode === "string"
+        && mode in tabSaverPresets
+      ) {
+        tabSaverState.mode = mode as TabSaverMode;
+      }
+    }).catch((error) => {
+      console.warn("Could not load the saved tab memory preset", error);
+    }).finally(resolve);
+  });
+});
+
+const tabIsOldEnoughToUnload = (
+  tab: Browser.Tabs.Tab,
+  now: number,
+  idleMinutes: number,
+) => {
+  if (
+    tab.id === undefined
+    || tab.active
+    || tab.pinned
+    || tab.incognito
+    || tab.discarded
+    || tab.autoDiscardable === false
+    || tab.audible
+    || tab.status !== "complete"
+    || tab.lastAccessed === undefined
+    || !/^https?:\/\//i.test(tab.url ?? "")
+  ) return false;
+
+  let hostname: string;
+  try {
+    hostname = new URL(tab.url!).hostname;
+  } catch {
+    return false;
+  }
+  if (tabSaverKeepAliveHosts.some(
+    (host) => hostname === host || hostname.endsWith(`.${host}`),
+  )) return false;
+
+  return now - tab.lastAccessed >= idleMinutes * 60_000;
+};
+
+const pageHasUnsavedInputOrPlayingMedia = () => {
+  const inputs = Array.from(document.querySelectorAll("input, textarea, select"));
+  const hasChangedInput = inputs.some((element) => {
+    if (element instanceof HTMLInputElement) {
+      if (element.type === "file") return element.files?.length;
+      if (element.type === "checkbox" || element.type === "radio") {
+        return element.checked !== element.defaultChecked;
+      }
+      return element.value !== element.defaultValue;
+    }
+    if (element instanceof HTMLTextAreaElement) {
+      return element.value !== element.defaultValue;
+    }
+    if (element instanceof HTMLSelectElement) {
+      return Array.from(element.options).some(
+        (option) => option.selected !== option.defaultSelected,
+      );
+    }
+    return false;
+  });
+  const hasEditorContent = Array.from(document.querySelectorAll<HTMLElement>(
+    '[contenteditable="true"], [role="textbox"]',
+  )).some((element) => {
+    const content = element.innerHTML
+      .replace(/<br\s*\/?\s*>/gi, "")
+      .replace(/&nbsp;/gi, " ")
+      .trim();
+    return Boolean(content || element.textContent?.trim());
+  });
+  const hasPlayingMedia = Array.from(document.querySelectorAll<HTMLMediaElement>(
+    "audio, video",
+  )).some((media) => !media.paused && !media.ended);
+
+  return hasChangedInput || hasEditorContent || hasPlayingMedia;
+};
+
+const tabSaverIsEnabled = () => tabSaverState.mode !== "off";
+
+const runTimedTabSaver = async () => {
+  if (tabSaverState.running) return;
+  tabSaverState.running = true;
+  const generation = tabSaverState.generation;
+
+  try {
+    await tabSaverState.ready;
+    if (generation !== tabSaverState.generation || !tabSaverIsEnabled()) return;
+
+    const now = Date.now();
+    const idleMinutes = tabSaverPresets[tabSaverState.mode].idleMinutes;
+    const tabs = await browser.tabs.query({});
+    for (const tab of tabs) {
+      if (generation !== tabSaverState.generation || !tabSaverIsEnabled()) return;
+      if (!tabIsOldEnoughToUnload(tab, now, idleMinutes) || tab.id === undefined) continue;
+      if (tabSaverState.inaccessibleTabs.get(tab.id) === tab.url) continue;
+
+      let pageNeedsToStayLoaded: boolean;
+      try {
+        pageNeedsToStayLoaded = await glide.content.execute(
+          pageHasUnsavedInputOrPlayingMedia,
+          { tab_id: tab.id },
+        );
+      } catch {
+        // If host permissions prevent inspection, preserve the page contents.
+        tabSaverState.inaccessibleTabs.set(tab.id, tab.url ?? "");
+        continue;
+      }
+      if (pageNeedsToStayLoaded || generation !== tabSaverState.generation) continue;
+
+      try {
+        const currentTab = await browser.tabs.get(tab.id);
+        if (
+          generation === tabSaverState.generation
+          && tabSaverIsEnabled()
+          && tabIsOldEnoughToUnload(
+            currentTab,
+            Date.now(),
+            tabSaverPresets[tabSaverState.mode].idleMinutes,
+          )
+        ) {
+          await glide.tabs.unload(currentTab);
+        }
+      } catch (error) {
+        // A tab can become active or close while the page-safety check runs.
+        console.debug("Skipped a tab that changed during memory review", error);
+      }
+    }
+  } catch (error) {
+    console.warn("Timed tab unloading could not complete", error);
+  } finally {
+    tabSaverState.running = false;
+  }
+};
+
+const clearInaccessibleTab = (tabId: number) => {
+  tabSaverState.inaccessibleTabs.delete(tabId);
+};
+const clearInaccessibleTabOnUrlChange = (
+  tabId: number,
+  changeInfo: Browser.Tabs.OnUpdatedChangeInfoType,
+) => {
+  if (changeInfo.url) clearInaccessibleTab(tabId);
+};
+browser.tabs.onUpdated.addListener(clearInaccessibleTabOnUrlChange);
+browser.tabs.onRemoved.addListener(clearInaccessibleTab);
+tabSaverState.detachListeners = () => {
+  browser.tabs.onUpdated.removeListener(clearInaccessibleTabOnUrlChange);
+  browser.tabs.onRemoved.removeListener(clearInaccessibleTab);
+};
+
+tabSaverState.intervalId = setInterval(() => {
+  void runTimedTabSaver();
+}, 60_000);
+
+glide.keymaps.set(switchModes, "<A-S-m>", async () => {
+  if (glide.commandline.is_active()) {
+    await glide.commandline.close();
+    return;
+  }
+
+  await tabSaverState.ready;
+  await glide.commandline.show({
+    title: `Tab memory saver · ${tabSaverPresets[tabSaverState.mode].label}`,
+    options: (Object.keys(tabSaverPresets) as TabSaverMode[]).map((mode) => ({
+      label: mode === tabSaverState.mode
+        ? `${tabSaverPresets[mode].label} · current`
+        : tabSaverPresets[mode].label,
+      description: mode === "off"
+        ? "Disable timed unloading; keep Firefox low-memory unloading"
+        : "Unload eligible inactive tabs after this idle time",
+      execute: async () => {
+        tabSaverState.mode = mode;
+        tabSaverState.userSelectedMode = true;
+        try {
+          await browser.storage.local.set({ [tabSaverStorageKey]: mode });
+        } catch (error) {
+          console.warn("Could not save the tab memory preset", error);
+        }
+        if (mode !== "off") void runTimedTabSaver();
+      },
+    })),
+  });
+}, { description: "Choose timed tab unloading preset" });
+
+glide.keymaps.set("command", "<C-j>", "commandline_focus_next");
+glide.keymaps.set("command", "<C-k>", "commandline_focus_back");
+
+void glide.fs.read("zen-theme.css", "utf8").then(
+  (styles) => glide.styles.add(styles, { id: "larbs-zen-migration", overwrite: true }),
+  (error) => console.error("Could not load migrated Zen theme CSS", error),
+);

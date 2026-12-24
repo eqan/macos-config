@@ -6,5 +6,13 @@ muse/
 qBittorrent/
 uv/
 ruff/
+.zcompdump*
 medusa/
 simple-update-notifier/
+
+# Local history, installed plugin checkouts, and generated Homebrew locks.
+zsh/.zsh_history
+nvim/plugged/
+nvim/autoload/plug.vim
+homebrew/*.lock
+gh/

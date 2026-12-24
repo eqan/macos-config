@@ -1,0 +1,105 @@
+#!/bin/sh
+# Fetch fresh Inbox mail first, then other new mail, then the older archive.
+
+set -eu
+
+config="$HOME/.config/isyncrc"
+state_dir="$HOME/.local/state/neomutt-gmail"
+initial_done="$state_dir/initial-sync-complete"
+lock_dir="$state_dir/mail-sync.lock"
+sync_log="$HOME/Library/Logs/neomutt-gmail-sync.log"
+mode=${1:-manual}
+mbsync_bin=$(command -v mbsync 2>/dev/null || true)
+
+if [ -z "$mbsync_bin" ]; then
+	for candidate in /opt/homebrew/bin/mbsync /usr/local/bin/mbsync; do
+		if [ -x "$candidate" ]; then
+			mbsync_bin=$candidate
+			break
+		fi
+	done
+fi
+
+case "$mode" in
+	manual|--startup|--background) ;;
+	*)
+		echo "Usage: ${0##*/} [--startup|--background]" >&2
+		exit 2
+		;;
+esac
+
+[ -r "$config" ] || {
+	echo "mbsync config not found: $config" >&2
+	exit 1
+}
+[ -n "$mbsync_bin" ] || {
+	echo 'mbsync is not installed or cannot be found.' >&2
+	exit 1
+}
+
+mkdir -p "$state_dir" "$(dirname "$sync_log")"
+
+if [ "$mode" = --startup ]; then
+	nohup "$HOME/.config/programs/mail-sync" --background >>"$sync_log" 2>&1 </dev/null &
+	echo 'The Gmail sync is running in the background.'
+	exit 0
+fi
+
+lock_busy() {
+	if [ "$mode" = manual ]; then
+		echo 'A Gmail sync is already running.' >&2
+		exit 1
+	fi
+	exit 0
+}
+
+if ! mkdir "$lock_dir" 2>/dev/null; then
+	owner=$(cat "$lock_dir/pid" 2>/dev/null || true)
+	case "$owner" in
+		''|*[!0-9]*) lock_busy ;;
+	esac
+	if /bin/kill -0 "$owner" 2>/dev/null; then
+		lock_busy
+	fi
+	rm -f "$lock_dir/pid"
+	rmdir "$lock_dir" 2>/dev/null || lock_busy
+	mkdir "$lock_dir" 2>/dev/null || lock_busy
+fi
+printf '%s\n' "$$" >"$lock_dir/pid"
+
+cleanup() {
+	rm -f "$lock_dir/pid"
+	rmdir "$lock_dir" 2>/dev/null || true
+}
+trap cleanup EXIT
+trap 'exit 1' HUP INT TERM
+
+# Cover a mbsync process started outside this helper, including the first
+# launch after upgrading from the older direct-mbsync LaunchAgent.
+if /usr/bin/pgrep -x mbsync >/dev/null 2>&1; then
+	lock_busy
+fi
+
+channels=$(/usr/bin/awk '$1 == "Channel" { print $2 }' "$config")
+[ -n "$channels" ] || {
+	echo "No mbsync channels found in $config" >&2
+	exit 1
+}
+
+sync_new_inboxes() {
+	for channel in $channels; do
+		"$mbsync_bin" -c "$config" --pull --new "$channel:INBOX"
+	done
+}
+
+if [ ! -e "$initial_done" ]; then
+	echo 'Syncing new Inbox mail first...'
+	sync_new_inboxes
+	echo 'Syncing other new mail...'
+	"$mbsync_bin" -c "$config" --pull --new -a
+	echo 'Backfilling older mail...'
+	"$mbsync_bin" -c "$config" --pull --old -a
+	touch "$initial_done"
+else
+	"$mbsync_bin" -c "$config" --pull -a
+fi
