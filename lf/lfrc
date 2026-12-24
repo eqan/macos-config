@@ -6,6 +6,10 @@ set sortby time
 set icons true
 set drawbox true
 set reverse true
+# Refresh file metadata as external programs modify the directory, then poll
+# periodically so mtime sorting catches changes even while lf is idle.
+set watch true
+set period 5
 set ignorecase true
 set smartcase true
 set incsearch true

@@ -9,6 +9,10 @@ Neovim and Glide were copied from Linux dotfiles at
 The Neovim config has small macOS launch/viewer branches; the Glide config is
 the upstream version.
 
+## Desktop showcase
+
+![macOS desktop with tiled WezTerm windows](assets/macos-showcase.jpg)
+
 ## Current programs
 
 | Role | Program |
@@ -100,6 +104,8 @@ is `karabiner/assets/complex_modifications/caps_lock_option_escape.json`.
 In `lf`, press `e` to edit any selected file in Neovim. Opening a text file with
 `l`, `Right`, or `Enter` also starts Neovim in the active terminal. Images and
 videos open with their macOS default apps (Preview and QuickTime by default).
+Entries are sorted by modification time with the newest first, and `lf` watches
+the current directory and polls for external changes so the order refreshes.
 The preview pane renders images and video thumbnails with Chafa, extracts
 searchable PDF text and falls back to a page image for scanned PDFs, and reads
 Word text with macOS `textutil`. WezTerm uses Sixel graphics; Apple Terminal
