@@ -46,6 +46,9 @@ The installer:
 - Installs Homebrew if it is missing
 - Runs `brew bundle --no-upgrade` against `programs/Brewfile`
 - Installs or updates the OpenAI Codex CLI when `npm` is available
+- Starts a background sync at login and hourly for shared Neovim, Glide, and
+  NeoMutt theme files from the Linux dotfiles `main` branch; keeps the small
+  macOS PDF/browser adapter for Neovim and preserves Glide's generated types
 - Keeps the repo as `~/.config`; zsh sets `XDG_CONFIG_HOME` to this path, and
   WezTerm, NeoMutt, and `mbsync` read their native configs directly from there
 - Symlinks entry points and LaunchAgents that macOS expects outside `~/.config`, including zsh, SKHD, the Gmail sync agent, and document helpers; removes the old static Caps Lock/Escape `hidutil` remap for Karabiner-Elements
@@ -54,6 +57,7 @@ The installer:
 - Backs up existing files before replacing them
 - Applies conservative macOS defaults for Finder, Dock, keyboard repeat, and
   screenshots
+- Hides Desktop icons while leaving files available in Finder's Desktop folder
 
 Choose Glide under **System Settings -> Desktop & Dock -> Default web browser**
 to make it the browser for links opened outside Glide.
@@ -102,9 +106,9 @@ Gmail and never uploads local changes. NeoMutt checks the local mailbox every
 
 Karabiner-Elements needs its background service and input permissions enabled
 in **System Settings -> General -> Login Items & Extensions** and **Privacy &
-Security -> Input Monitoring**. Enable the “Caps Lock: tap for Escape, hold as
-Option” rule under **Karabiner-Elements -> Complex Modifications**; its source
-is `karabiner/assets/complex_modifications/caps_lock_option_escape.json`.
+Security -> Input Monitoring**. The bootstrap enables “Caps Lock: tap for
+Escape, hold as Option” in the Default profile; its source is
+`karabiner/assets/complex_modifications/caps_lock_option_escape.json`.
 
 In `lf`, press `e` to edit any selected file in Neovim. Opening a text file with
 `l`, `Right`, or `Enter` also starts Neovim in the active terminal. Images and
@@ -159,6 +163,10 @@ permission to Aerospace.
 | `programs/docxy` | Vim-mode launcher for Docxy's native macOS terminal tools |
 | `programs/install-docxy` | SHA-256-verified installer for Docxy, `xlsxy`, and PDF rendering |
 | `programs/toggle-aerospace-gaps` | `Alt+A` gap toggle for AeroSpace |
+| `programs/sync-linux-shared-configs` | Login/hourly sync for portable Linux program configs |
+| `programs/linux-nvim-macos.patch` | Native PDF and browser integration over the Linux Neovim config |
+| `launchd/com.eqanahmad.linux-config-sync.plist` | Starts the shared-config updater at login and hourly |
+| `karabiner/karabiner.json` | Active Caps Lock tap-Escape / hold-Option profile rule |
 | `mutt/gruvbox.muttrc` | Linux Gruvbox mail theme for the installed NeoMutt terminal client |
 | `mutt/neomutt-bindings.muttrc` | Vim-style keys and Linux mail workflow shortcuts |
 | `claude/settings.json` | Claude Code Vim prompt mode, full-access default, and existing user preferences |

@@ -29,7 +29,9 @@ fi
 info "Checking app configs stored under ~/.config..."
 for config_path in wezterm/wezterm.lua neomutt/neomuttrc \
 		mutt/gruvbox.muttrc mutt/neomutt-bindings.muttrc \
-		claude/settings.json claude/keybindings.json programs/configure-ai-agents isyncrc; do
+		claude/settings.json claude/keybindings.json programs/configure-ai-agents isyncrc \
+		programs/sync-linux-shared-configs programs/linux-nvim-macos.patch \
+		launchd/com.eqanahmad.linux-config-sync.plist karabiner/karabiner.json; do
   [[ -f "$repo_root/$config_path" ]] || die "Required config is missing: $config_path"
 done
 
@@ -120,6 +122,15 @@ else
   link_file "$repo_root/launchd/$mail_sync_label.plist" "$mail_sync_agent"
   launchctl bootstrap "gui/$(id -u)" "$mail_sync_agent"
 fi
+linux_config_sync_label="com.eqanahmad.linux-config-sync"
+linux_config_sync_agent="$HOME/Library/LaunchAgents/$linux_config_sync_label.plist"
+chmod +x "$repo_root/programs/sync-linux-shared-configs"
+link_file "$repo_root/launchd/$linux_config_sync_label.plist" "$linux_config_sync_agent"
+if launchctl print "gui/$(id -u)/$linux_config_sync_label" >/dev/null 2>&1; then
+  launchctl kickstart -k "gui/$(id -u)/$linux_config_sync_label"
+else
+  launchctl bootstrap "gui/$(id -u)" "$linux_config_sync_agent"
+fi
 caps_escape_label="com.eqanahmad.hidutil.caps-escape"
 caps_escape_agent="$HOME/Library/LaunchAgents/$caps_escape_label.plist"
 if launchctl print "gui/$(id -u)/$caps_escape_label" >/dev/null 2>&1; then
@@ -166,6 +177,7 @@ defaults write NSGlobalDomain AppleShowAllExtensions -bool true
 defaults write NSGlobalDomain InitialKeyRepeat -int 12
 defaults write NSGlobalDomain KeyRepeat -int 2
 defaults write com.apple.finder AppleShowAllFiles -bool true
+defaults write com.apple.finder CreateDesktop -bool false
 defaults write com.apple.finder FXPreferredViewStyle -string "Nlsv"
 defaults write com.apple.finder ShowPathbar -bool true
 defaults write com.apple.finder ShowStatusBar -bool true

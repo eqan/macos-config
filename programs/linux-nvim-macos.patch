@@ -1,0 +1,163 @@
+diff --git a/.config/nvim/init.vim b/.config/nvim/init.vim
+--- a/.config/nvim/init.vim
++++ b/.config/nvim/init.vim
+@@ -22,9 +22,9 @@
+ call plug#end()
+ 
+ " Use the existing Tectonic compiler and Zathura PDF viewer for LaTeX.
+ let g:vimtex_compiler_method = 'tectonic'
+-let g:vimtex_view_method = 'zathura'
++let g:vimtex_view_method = has('macunix') ? 'skim' : 'zathura'
+ let g:vimtex_view_automatic = 1
+ 
+ set notermguicolors
+ set title
+diff --git a/.config/nvim/lua/larbs.lua b/.config/nvim/lua/larbs.lua
+--- a/.config/nvim/lua/larbs.lua
++++ b/.config/nvim/lua/larbs.lua
+@@ -10,8 +10,39 @@
+ local html_preview
+ local tex_preview_builds = {}
+ local markdown_preview_builds = {}
+ local quitting_after_last_main_window = false
++local is_macos = vim.fn.has("macunix") == 1
++
++local function pdf_viewer_available()
++	return is_macos and vim.fn.executable("open") == 1 or vim.fn.executable("zathura") == 1
++end
++
++local function open_pdf(path)
++	local command = is_macos and { "open", "-a", "Skim", path } or { "zathura", path }
++	return vim.fn.jobstart(command, {
++		detach = true,
++		stdout = "null",
++		stderr = "null",
++	})
++end
++
++local function open_url(url)
++	local browser = vim.fn.exepath("glide-browser-optimized")
++	local command
++	if browser ~= "" then
++		command = { browser, "--new-window", url }
++	elseif is_macos then
++		command = { "open", "-a", "Glide", "--args", "--new-window", url }
++	else
++		command = { "xdg-open", url }
++	end
++	return vim.fn.jobstart(command, {
++		detach = true,
++		stdout = "null",
++		stderr = "null",
++	})
++end
+ 
+ local function project_root(bufnr)
+ 	local root = vim.fs.root(bufnr, {
+ 		{ "Cargo.toml", "rust-project.json", "package.json", "pyproject.toml", "go.mod" },
+@@ -682,15 +713,9 @@
+ end
+ 
+ local function open_html_preview(url)
+ 	arrange_preview_side_by_side()
+-	local browser = vim.fn.exepath("glide-browser-optimized")
+-	local command = browser ~= "" and { browser, "--new-window", url } or { "xdg-open", url }
+-	local job = vim.fn.jobstart(command, {
+-		detach = true,
+-		stdout = "null",
+-		stderr = "null",
+-	})
++	local job = open_url(url)
+ 	if job <= 0 then
+ 		vim.notify("Could not open the HTML preview in the default browser", vim.log.levels.ERROR)
+ 	end
+ end
+@@ -698,14 +723,18 @@
+ local function compile_markdown_preview(entry, open_viewer)
+ 	if not entry.enabled then
+ 		return
+ 	end
+-	local required = { "compiler", "lowdown", "groff", "zathura" }
++	local required = { "compiler", "lowdown", "groff" }
+ 	for _, command in ipairs(required) do
+ 		if vim.fn.executable(command) ~= 1 then
+ 			vim.notify("Markdown PDF preview needs " .. table.concat(required, ", "), vim.log.levels.ERROR)
+ 			return
+ 		end
++	end
++	if not pdf_viewer_available() then
++		vim.notify("Markdown PDF preview needs Skim on macOS or Zathura on Linux", vim.log.levels.ERROR)
++		return
+ 	end
+ 
+ 	entry.open_viewer = entry.open_viewer or open_viewer
+ 	if entry.running then
+@@ -733,15 +762,11 @@
+ 				vim.notify("Markdown-to-PDF conversion failed" .. (detail ~= "" and (":\n" .. detail) or ""), vim.log.levels.ERROR)
+ 			else
+ 				if entry.open_viewer then
+ 					arrange_preview_side_by_side()
+-					local viewer = vim.fn.jobstart({ "zathura", pdf }, {
+-						detach = true,
+-						stdout = "null",
+-						stderr = "null",
+-					})
++					local viewer = open_pdf(pdf)
+ 					if viewer <= 0 then
+-						vim.notify("Could not open the Markdown PDF in Zathura", vim.log.levels.ERROR)
++						vim.notify("Could not open the Markdown PDF", vim.log.levels.ERROR)
+ 					else
+ 						entry.open_viewer = false
+ 						entry.viewer_opened = true
+ 						vim.notify("Live Markdown preview ready; save to rebuild the PDF")
+@@ -858,20 +883,16 @@
+ 					local viewed = pcall(api.nvim_buf_call, current.buf, function()
+ 						if vim.fn.exists(":VimtexView") == 2 then
+ 							vim.cmd("VimtexView")
+ 						else
+-							local job = vim.fn.jobstart({ "zathura", pdf }, {
+-								detach = true,
+-								stdout = "null",
+-								stderr = "null",
+-							})
++							local job = open_pdf(pdf)
+ 							if job <= 0 then
+-								error("Could not open the LaTeX PDF in Zathura")
++								error("Could not open the LaTeX PDF")
+ 							end
+ 						end
+ 					end)
+ 					if not viewed then
+-						vim.notify("Could not open the LaTeX PDF in Zathura", vim.log.levels.ERROR)
++						vim.notify("Could not open the LaTeX PDF", vim.log.levels.ERROR)
+ 					else
+ 						current.open_viewer = false
+ 					end
+ 				end
+@@ -892,10 +913,11 @@
+ end
+ 
+ local function toggle_html_preview()
+ 		if vim.fn.executable("python3") ~= 1
+-			or (vim.fn.executable("glide-browser-optimized") ~= 1 and vim.fn.executable("xdg-open") ~= 1) then
+-		vim.notify("HTML preview needs python3 and xdg-open", vim.log.levels.ERROR)
++			or (vim.fn.executable("glide-browser-optimized") ~= 1
++				and vim.fn.executable(is_macos and "open" or "xdg-open") ~= 1) then
++		vim.notify("HTML preview needs python3 and a browser opener", vim.log.levels.ERROR)
+ 		return
+ 	end
+ 
+ 	local root, file, relative = html_preview_target(api.nvim_get_current_buf())
+@@ -1002,10 +1024,10 @@
+ 		if file == "" then
+ 			vim.notify("Save the LaTeX file before previewing it", vim.log.levels.WARN)
+ 			return
+ 		end
+-		if vim.fn.executable("zathura") ~= 1 then
+-			vim.notify("LaTeX preview needs Zathura", vim.log.levels.ERROR)
++		if not pdf_viewer_available() then
++			vim.notify("LaTeX preview needs Skim on macOS or Zathura on Linux", vim.log.levels.ERROR)
+ 			return
+ 		end
+ 		if vim.bo[buf].modified then
+ 			vim.cmd("write")

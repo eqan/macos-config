@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_root="${XDG_CONFIG_HOME:-$HOME/.config}"
+upstream_url="https://github.com/eqan/linux-dotfiles.git"
+cache_dir="$HOME/Library/Application Support/eqan/linux-dotfiles-upstream"
+log_dir="$HOME/Library/Logs"
+log_file="$log_dir/linux-dotfiles-config-sync.log"
+
+mkdir -p "$log_dir" "$(dirname "$cache_dir")"
+exec >>"$log_file" 2>&1
+
+info() {
+	printf '[%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*"
+}
+
+warn() {
+	info "warning: $*"
+}
+
+if [[ ! -d "$cache_dir/.git" ]]; then
+	info "Cloning the Linux dotfiles source (sparse checkout)."
+	if ! /usr/bin/git clone --filter=blob:none --depth 1 --sparse \
+		"$upstream_url" "$cache_dir"; then
+		warn "Could not reach the Linux dotfiles repository; will retry later."
+		exit 0
+	fi
+fi
+
+if ! /usr/bin/git -C "$cache_dir" fetch --depth 1 origin main; then
+	warn "Could not fetch Linux dotfiles updates; will retry later."
+	exit 0
+fi
+
+/usr/bin/git -C "$cache_dir" reset --hard FETCH_HEAD >/dev/null
+/usr/bin/git -C "$cache_dir" sparse-checkout set \
+	.config/nvim .config/glide .config/mutt
+
+upstream_commit="$(/usr/bin/git -C "$cache_dir" rev-parse --short HEAD)"
+
+# Apply the small native-viewer/browser adapter after syncing Neovim from Linux.
+if /usr/bin/git -C "$cache_dir" apply --check \
+	"$repo_root/programs/linux-nvim-macos.patch"; then
+	/usr/bin/git -C "$cache_dir" apply \
+		"$repo_root/programs/linux-nvim-macos.patch"
+	/usr/bin/rsync -a --checksum --delete \
+		--exclude='plugged/' \
+		--exclude='autoload/plug.vim' \
+		"$cache_dir/.config/nvim/" "$repo_root/nvim/"
+	info "Updated Neovim from Linux commit $upstream_commit with macOS viewer/browser support."
+else
+	warn "The Neovim macOS adapter no longer applies cleanly; left the current Neovim config untouched."
+fi
+
+# These browser files are shared across Linux and macOS. Preserve Glide's
+# locally generated TypeScript declarations, which are not part of Linux config.
+/usr/bin/rsync -a --checksum --delete --exclude='glide.d.ts' \
+	"$cache_dir/.config/glide/" "$repo_root/glide/"
+/usr/bin/rsync -a --checksum \
+	"$cache_dir/.config/mutt/gruvbox.muttrc" "$repo_root/mutt/gruvbox.muttrc"
+
+info "Synced Glide and NeoMutt theme from Linux commit $upstream_commit."
+/usr/bin/git -C "$cache_dir" reset --hard HEAD >/dev/null
