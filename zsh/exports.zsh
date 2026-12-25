@@ -5,6 +5,8 @@ SAVEHIST=1000000
 export EDITOR="nvim"
 export TERMINAL="wezterm"
 export XDG_CONFIG_HOME="$HOME/.config"
+# Keep Claude Code's transcript in WezTerm/Terminal scrollback, like Linux st.
+export CLAUDE_CODE_DISABLE_ALTERNATE_SCREEN=1
 # export BROWSER="firefox"
 export PATH="$HOME/.local/bin":$PATH
 export PATH="$HOME/.docker/bin":$PATH

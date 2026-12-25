@@ -29,7 +29,7 @@ fi
 info "Checking app configs stored under ~/.config..."
 for config_path in wezterm/wezterm.lua neomutt/neomuttrc \
 		mutt/gruvbox.muttrc mutt/neomutt-bindings.muttrc \
-		claude/settings.json isyncrc; do
+		claude/settings.json claude/keybindings.json programs/configure-ai-agents isyncrc; do
   [[ -f "$repo_root/$config_path" ]] || die "Required config is missing: $config_path"
 done
 
@@ -91,6 +91,10 @@ info "Installing files macOS expects outside ~/.config..."
 link_file "$repo_root/zsh/.zshrc" "$HOME/.zshrc"
 link_file "$repo_root/skhd/skhdrc" "$HOME/.skhdrc"
 link_file "$repo_root/claude/settings.json" "$HOME/.claude/settings.json"
+link_file "$repo_root/claude/keybindings.json" "$HOME/.claude/keybindings.json"
+link_file "$repo_root/programs/configure-ai-agents" "$HOME/.local/bin/configure-ai-agents"
+chmod +x "$repo_root/programs/configure-ai-agents"
+"$HOME/.local/bin/configure-ai-agents"
 mkdir -p "$HOME/.local/bin"
 link_file "$repo_root/programs/compiler" "$HOME/.local/bin/compiler"
 link_file "$repo_root/programs/markdown-mermaid" "$HOME/.local/bin/markdown-mermaid"

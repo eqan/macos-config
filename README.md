@@ -59,8 +59,13 @@ Choose Glide under **System Settings -> Desktop & Dock -> Default web browser**
 to make it the browser for links opened outside Glide.
 
 Codex CLI and Claude Code both start their prompt editors in Vim mode. The
-Codex default is passed by the `codex` shell alias; Claude Code reads its
-user settings from `claude/settings.json`, linked by the bootstrap.
+Codex's `codex` shell alias also starts with unrestricted local access and no
+approval prompts; the bootstrap writes those defaults to the existing
+`~/.codex/config.toml` without replacing the rest of that file. Claude Code
+reads its user settings from `claude/settings.json`, linked by the bootstrap, and starts in
+`bypassPermissions` mode. Claude's `Ctrl+O` copies the latest response, as in
+the Linux setup. These full-access defaults remove the agents' normal command
+and filesystem sandbox protections; use them only in projects you trust.
 
 NeoMutt uses the Gmail account in `neomutt/neomuttrc`. After creating a Gmail
 app password for this Mac, copy it and run
@@ -156,7 +161,9 @@ permission to Aerospace.
 | `programs/toggle-aerospace-gaps` | `Alt+A` gap toggle for AeroSpace |
 | `mutt/gruvbox.muttrc` | Linux Gruvbox mail theme for the installed NeoMutt terminal client |
 | `mutt/neomutt-bindings.muttrc` | Vim-style keys and Linux mail workflow shortcuts |
-| `claude/settings.json` | Claude Code Vim prompt mode and existing user preferences |
+| `claude/settings.json` | Claude Code Vim prompt mode, full-access default, and existing user preferences |
+| `claude/keybindings.json` | Claude Code Linux-style `Ctrl+O` response copy binding |
+| `programs/configure-ai-agents` | Preserves Codex user settings while applying the full-access and Vim defaults |
 | `neomutt/neomuttrc` | Gmail IMAP/SMTP account settings; app password is read from macOS Keychain |
 | `isyncrc` | Gmail IMAP to local Maildir synchronization settings for `mbsync` |
 | `launchd/com.eqanahmad.neomutt-gmail-sync.plist` | Starts Gmail Maildir sync at login and every five minutes |

@@ -46,7 +46,7 @@ case "$(uname -s)" in
 Darwin)
 	# echo 'Mac OS X'
 	# Keep Codex CLI output in terminal scrollback for Cmd+J/K navigation.
-	alias codex='command codex --no-alt-screen -c tui.vim_mode_default=true'
+	alias codex='command codex --no-alt-screen --dangerously-bypass-approvals-and-sandbox -c tui.vim_mode_default=true -c check_for_update_on_startup=false'
 	if command -v ggrep >/dev/null 2>&1; then
 		alias grep='ggrep --color=auto'
 		alias egrep='ggrep -E --color=auto'

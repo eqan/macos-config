@@ -1,5 +1,11 @@
 {
+  "model": "opus",
   "theme": "auto",
-  "model": "sonnet",
-  "editorMode": "vim"
+  "editorMode": "vim",
+  "env": {
+    "DISABLE_UPDATES": "1"
+  },
+  "permissions": {
+    "defaultMode": "bypassPermissions"
+  }
 }
